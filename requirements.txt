@@ -1,0 +1,12 @@
+flask
+flask_cors
+openai
+PyPDF2
+python-docx
+pandas
+pdfplumber
+pdf2image
+pytesseract
+Pillow
+openpyxl
+gunicorn

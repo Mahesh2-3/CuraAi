@@ -1,0 +1,166 @@
+[
+    {
+        "id": 7787057180,
+        "lat": 17.8027947,
+        "lon": 83.347569,
+        "tags": {
+            "addr:district": "Visakhapatnam",
+            "addr:full": "Anand Nagar, Pothinamallayya Palem",
+            "addr:postcode": "530041",
+            "addr:state": "Andhra Pradesh",
+            "amenity": "hospital",
+            "name": "Bethany Christian Hospital",
+            "source": "Local Knowledge"
+        },
+        "type": "node"
+    },
+    {
+        "id": 7787057181,
+        "lat": 17.7998444,
+        "lon": 83.3508178,
+        "tags": {
+            "addr:district": "Visakhapatnam",
+            "addr:full": "Pothinamallayya Palem",
+            "addr:postcode": "530048",
+            "addr:state": "Andhra Pradesh",
+            "amenity": "hospital",
+            "name": "Dr. Adams Hospital",
+            "source": "Local Knowledge"
+        },
+        "type": "node"
+    },
+    {
+        "id": 7787057188,
+        "lat": 17.8118168,
+        "lon": 83.3557704,
+        "tags": {
+            "addr:district": "Visakhapatnam",
+            "addr:full": "Srinivasa Nagar, Madhurawada, Visakhapatnam",
+            "addr:postcode": "530048",
+            "addr:state": "Andhra Pradesh",
+            "amenity": "hospital",
+            "name": "Ramakrishna ENT Hospital",
+            "source": "Local Knowledge"
+        },
+        "type": "node"
+    },
+    {
+        "id": 7787057218,
+        "lat": 17.8059869,
+        "lon": 83.3397326,
+        "tags": {
+            "addr:district": "Visakhapatnam",
+            "addr:full": "Pothinamallayya Palem",
+            "addr:postcode": "530041",
+            "addr:state": "Andhra Pradesh",
+            "amenity": "hospital",
+            "name": "Surya Hospital",
+            "source": "Local Knowledge"
+        },
+        "type": "node"
+    },
+    {
+        "id": 7787057232,
+        "lat": 17.8131242,
+        "lon": 83.3555939,
+        "tags": {
+            "addr:district": "Visakhapatnam",
+            "addr:full": "Chandrampalem, Madhurawada",
+            "addr:postcode": "530048",
+            "addr:state": "Andhra Pradesh",
+            "amenity": "hospital",
+            "name": "Ujhwal Hospitals",
+            "source": "Local Knowledge"
+        },
+        "type": "node"
+    },
+    {
+        "id": 7787057259,
+        "lat": 17.8024524,
+        "lon": 83.3535257,
+        "tags": {
+            "addr:district": "Visakhapatnam",
+            "addr:full": "Madhurawada",
+            "addr:postcode": "530041",
+            "addr:state": "Andhra Pradesh",
+            "amenity": "hospital",
+            "name": "GK's Rainbow Dental Superspeciality Hospital",
+            "source": "Local Knowledge"
+        },
+        "type": "node"
+    },
+    {
+        "id": 7787057270,
+        "lat": 17.8040379,
+        "lon": 83.3467145,
+        "tags": {
+            "addr:district": "Visakhapatnam",
+            "addr:full": "Pothinamallayya Palem",
+            "addr:postcode": "530041",
+            "addr:state": "Andhra Pradesh",
+            "amenity": "hospital",
+            "name": "Keerthana Nursing Home",
+            "source": "Local Knowledge"
+        },
+        "type": "node"
+    },
+    {
+        "center": {
+            "lat": 17.8309516,
+            "lon": 83.3610652
+        },
+        "id": 487644143,
+        "nodes": [
+            4800885168,
+            12456324204,
+            12456324202,
+            12456324203,
+            4800885171,
+            12456324209,
+            4800885172,
+            4800885173,
+            12456324205,
+            12456324206,
+            12456324207,
+            4800885174,
+            726377153,
+            4800885175,
+            12456324208,
+            4800885176,
+            4800885177,
+            4800885168
+        ],
+        "tags": {
+            "addr:city": "visakhaptnam",
+            "addr:postcode": "530048",
+            "amenity": "hospital",
+            "barrier": "wall",
+            "emergency": "yes",
+            "image": "https://upload.wikimedia.org/wikipedia/commons/8/86/Gayathri_hospital_in_marikavalasa.jpg",
+            "name": "GAYATRI MEDICAL COLLEGE",
+            "operator": "GAYATRI COLLEG"
+        },
+        "type": "way"
+    },
+    {
+        "center": {
+            "lat": 17.804838,
+            "lon": 83.3417822
+        },
+        "id": 1421751170,
+        "nodes": [
+            13065369487,
+            13065369488,
+            13065369499,
+            13065369500,
+            13065369487
+        ],
+        "tags": {
+            "amenity": "hospital",
+            "barrier": "wall",
+            "healthcare": "hospital",
+            "name": "Urban Primary Health Center"
+        },
+        "type": "way"
+    }
+]
