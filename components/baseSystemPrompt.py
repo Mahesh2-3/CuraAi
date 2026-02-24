@@ -1,5 +1,8 @@
 def build_system_prompt(base_prompt: str, basic_info: dict, ai_behavior: dict) -> str:
     prompt = base_prompt
+    
+    basic_info = basic_info or {}
+    ai_behavior = ai_behavior or {}
 
     # basicInfo replacements
     prompt = prompt.replace("{basicInfo.name}", basic_info.get("name", ""))

@@ -1,7 +1,7 @@
 from flask import Flask, request, jsonify
 from openai import OpenAI
 from flask_cors import CORS
-import os, time, random
+import os, time, random, json
 from PyPDF2 import PdfReader
 from components.loadBasePrompt import load_base_prompt
 from components.baseSystemPrompt import build_system_prompt
@@ -65,6 +65,7 @@ def chat():
     user_message = request.form.get("message")
     uploaded_file = request.files.get("file")
 
+
     if not user_message and not uploaded_file:
         data = request.get_json(silent=True)
         if data:
@@ -87,29 +88,38 @@ def chat():
 
     if not full_message:
         return jsonify({"reply": "Please provide a message or file."}), 400
-    data = request.get_json(silent=True)
-    basicInfo=data.get("basicInfo")
-    aiBehavior = data.get("aiBehavior")
+        
+    data = request.get_json(silent=True) or {}
     
-    base_prompt = load_base_prompt();
-    system_prompt = build_system_prompt(base_prompt,basicInfo,aiBehavior)
+    # If the request was multipart/form-data, basicInfo and aiBehavior might be JSON strings in the form
+    if not data:
+        try:
+            basicInfo_str = request.form.get("basicInfo")
+            basicInfo = json.loads(basicInfo_str) if basicInfo_str else {}
+        except Exception:
+            basicInfo = {}
+            
+        try:
+            aiBehavior_str = request.form.get("aiBehavior")
+            aiBehavior = json.loads(aiBehavior_str) if aiBehavior_str else {}
+        except Exception:
+            aiBehavior = {}
+    else:
+        basicInfo = data.get("basicInfo", {})
+        aiBehavior = data.get("aiBehavior", {})
+    
+    base_prompt = load_base_prompt()
+    system_prompt = build_system_prompt(base_prompt, basicInfo, aiBehavior)
     messages = [
     {
         "role": "system",
         "content": (
             system_prompt
             + "\n\n"
-            + "You can analyze, summarize, and understand uploaded documents. "
-            "Always reply in **clean and neat raw Markdown**. "
-            "When giving lists of items, use proper Markdown lists ONLY. "
-            "For ordered lists, use numbers followed by a dot and a space (e.g., `1. Item`). "
-            "For unordered lists, use `-`, `*`, or `+` followed by a space (e.g., `- Item`). "
-            "Do NOT output plain text lists or just numbers without Markdown formatting. "
-            "Always format content clearly with sections, lists, bold, italics, and line breaks where appropriate. "
-            "Keep responses friendly, simple, and understandable.\n"
-            "Suggest helpful actions like hydration, rest, or simple home care when appropriate.\n"
-            "You may ask small caring follow-up questions.\n"
-            "Only tell the user to consult a doctor if symptoms are severe or worsening."
+            + "ADDITIONAL INSTRUCTIONS:\n"
+            + "1. You can analyze, summarize, and understand uploaded documents.\n"
+            + "2. Always reply in **clean and neat raw Markdown**. When giving lists of items, use proper Markdown lists ONLY. For ordered lists, use numbers followed by a dot and a space (e.g., `1. Item`). For unordered lists, use `-`, `*`, or `+` followed by a space (e.g., `- Item`). Do NOT output plain text lists or just numbers without Markdown formatting.\n"
+            + "3. Always format content clearly with sections, lists, bold, italics, and line breaks where appropriate."
         ),
     }
 ]
