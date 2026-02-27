@@ -3,6 +3,10 @@ from openai import OpenAI
 from flask_cors import CORS
 import os, time, random, json
 from PyPDF2 import PdfReader
+from dotenv import load_dotenv
+
+load_dotenv()
+
 from components.loadBasePrompt import load_base_prompt
 from components.baseSystemPrompt import build_system_prompt
 from docx import Document
@@ -30,7 +34,7 @@ CORS(app)  #for mobile
 os.makedirs("./uploads", exist_ok=True)
 
 client = OpenAI(
-    api_key="REDACTED_GROQ_KEY",
+    api_key=os.environ.get("GROQ_API_KEY"),
     base_url="https://api.groq.com/openai/v1"
 )
 

@@ -4,8 +4,9 @@ import json
 
 recommendations_bp = Blueprint("recommendations", __name__)
 
+import os
 client = OpenAI(
-    api_key="REDACTED_GROQ_KEY",
+    api_key=os.environ.get("GROQ_API_KEY"),
     base_url="https://api.groq.com/openai/v1"
 )
 

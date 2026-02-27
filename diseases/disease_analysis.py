@@ -5,8 +5,9 @@ from datetime import datetime
 
 disease_analysis_bp = Blueprint("disease_analysis", __name__)
 
+import os
 client = OpenAI(
-     api_key="REDACTED_GROQ_KEY",
+     api_key=os.environ.get("GROQ_API_KEY"),
     base_url="https://api.groq.com/openai/v1"
 )
 
