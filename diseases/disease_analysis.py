@@ -16,7 +16,6 @@ def disease_analysis():
     data = request.get_json()
 
     # 🔍 LOG INPUT (VERY IMPORTANT)
-    print("RECEIVED PAYLOAD:", json.dumps(data, indent=2))
 
     if (
         not data

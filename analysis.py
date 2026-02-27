@@ -15,7 +15,6 @@ client = OpenAI(
 def analysis_func():
     data = request.get_json()
 
-    print(data)
     if not data or "conversation" not in data:
         return jsonify({"error": "Conversation data is required"}), 400
 

@@ -32,7 +32,6 @@ def format_date(ts):
 @summary_bp.route("/get-summary", methods=["POST"])
 def get_summary():
     data = request.get_json(silent=True)
-    print("API CALLED")
 
     if not data:
         return jsonify({"error": "No data received"}), 400
@@ -107,5 +106,4 @@ Create a clear health summary.
         return markdown_summary
 
     except Exception as e:
-        print("AI ERROR:", str(e))
         return "❌ **Failed to generate summary**", 500
