@@ -3,6 +3,11 @@ from openai import OpenAI
 from flask_cors import CORS
 import os, time, random, json
 from components.baseSystemPrompt import build_system_prompt
+from components.loadBasePrompt import load_base_prompt
+
+from dotenv import load_dotenv
+load_dotenv()
+
 from analysis import analysis_bp
 from diseases.recommendations import recommendations_bp
 from diseases.disease_analysis import disease_analysis_bp
@@ -96,4 +101,5 @@ def chat():
 
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0",port=5001,debug=True)
+    port = int(os.environ.get("PORT", 5001))
+    app.run(host="0.0.0.0", port=port, debug=True)
