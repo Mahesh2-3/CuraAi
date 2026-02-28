@@ -24,8 +24,34 @@ app.register_blueprint(
     disease_analysis_bp,
     url_prefix="/disease/disease_analysis"
 )
-# CORS(app, resources={r"/chat": {"origins": "http://localhost:5173"}})  for websites
-CORS(app)  #for mobile
+import re
+import os
+
+# Helper to get allowed origins from env
+def get_allowed_origins():
+    origins = [
+        re.compile(r"^https?://localhost(:\d+)?$"),
+        re.compile(r"^https?://127\.0\.0\.1(:\d+)?$"),
+        "capacitor://localhost",
+        "ionic://localhost"
+    ]
+    
+    frontend_url = os.environ.get("FRONTEND_URL")
+    if frontend_url:
+        origins.append(frontend_url)
+        
+    frontend_url_alt = os.environ.get("FRONTEND_URL_ALT")
+    if frontend_url_alt:
+        origins.append(frontend_url_alt)
+        
+    return origins
+
+# Restricting CORS to localhost and the configured frontend URLs
+CORS(app, resources={
+    r"/*": {
+        "origins": get_allowed_origins()
+    }
+})
 
 os.makedirs("./uploads", exist_ok=True)
 
