@@ -125,6 +125,9 @@ def chat():
 
     return jsonify({"reply": reply})
 
+@app.route("/health", methods=["GET"])
+def health():
+    return jsonify({"status": "ok"}), 200
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5001))
