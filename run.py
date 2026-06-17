@@ -1,3 +1,11 @@
+"""
+run.py
+
+Waitress WSGI Production Server runner.
+- Configures waitress logger metrics.
+- Binds Flask application to port 5001.
+"""
+
 import os
 from main import app
 from waitress import serve

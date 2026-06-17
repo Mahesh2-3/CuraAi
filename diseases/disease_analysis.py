@@ -1,3 +1,11 @@
+"""
+disease_analysis.py
+
+Disease symptoms LLM interpreter.
+- Configures Google Generative AI (Gemini) settings.
+- Forms diagnostic prompts mapping user medical reports to threat indicators.
+"""
+
 from flask import Blueprint, request, jsonify
 from openai import OpenAI
 import json

@@ -1,3 +1,10 @@
+"""
+loadBasePrompt.py
+
+Prompt Loader utility.
+- Loads raw system prompt files from directories.
+"""
+
 from pathlib import Path
 
 PROMPT_PATH = Path(__file__).resolve().parent.parent / "prompts" / "prompt.txt"

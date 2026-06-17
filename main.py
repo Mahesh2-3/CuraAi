@@ -1,3 +1,11 @@
+"""
+main.py
+
+Flask Application Server Setup.
+- Configures flask CORS frameworks and defines server endpoints.
+- Acts as routing hub for clinical diagnostic requests.
+"""
+
 from flask import Flask, request, jsonify
 from openai import OpenAI
 from flask_cors import CORS

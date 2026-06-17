@@ -1,3 +1,11 @@
+"""
+analysis.py
+
+Flask disease analysis router wrapper.
+- Formulates input formats.
+- Dispatches symptom queries to the underlying disease analyzer models.
+"""
+
 from flask import request, Blueprint, jsonify
 from openai import OpenAI
 import os

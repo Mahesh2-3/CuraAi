@@ -1,3 +1,10 @@
+"""
+get_summary.py
+
+Flask medical report summary router wrapper.
+- Forwards document contents to summarization algorithms.
+"""
+
 from flask import Blueprint, request, jsonify
 from datetime import datetime
 from openai import OpenAI

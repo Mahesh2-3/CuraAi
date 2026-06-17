@@ -1,3 +1,10 @@
+"""
+recommendations.py
+
+Clinical lifestyle recommender engine.
+- Generates action plans based on diagnosed condition severity.
+"""
+
 from flask import request, Blueprint, jsonify
 from openai import OpenAI
 import json

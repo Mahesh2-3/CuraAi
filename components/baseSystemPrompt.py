@@ -1,3 +1,10 @@
+"""
+baseSystemPrompt.py
+
+AI Clinical Prompt Persona.
+- Defines behavioral guidelines, response boundaries, and guidelines for the health chatbot.
+"""
+
 def build_system_prompt(base_prompt: str, basic_info: dict, ai_behavior: dict) -> str:
     prompt = base_prompt
     
