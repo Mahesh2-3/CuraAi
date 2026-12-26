@@ -27,3 +27,4 @@
 - Added `client/src/utils/normalizeMarkdown.js` to fix escaped newlines, quotes, and code fences from AI replies so Markdown renders cleanly instead of raw text.
 - Applied `normalizeMarkdown` in `DiseaseChat.jsx`, `DiseaseDetail.jsx` (recommendations and analysis), `Home.jsx`, `GetSummary.jsx`, and `ManageSummary.jsx`. Also added the loading dot in `DiseaseChat.jsx`.
 - Added a Markdown cleanup step in `python-server/diseases/disease_analysis.py` before returning JSON replies.
+- Added `.env.example` template files in `client/`, `server/`, and `python-server/` with placeholder values only. No real secrets were included.
