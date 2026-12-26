@@ -25,6 +25,8 @@ import {
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { Send, ArrowLeft, Activity } from "lucide-react";
+import AutoGrowTextarea from "../components/AutoGrowTextarea";
+import { normalizeMarkdown } from "../utils/normalizeMarkdown";
 
 export default function DiseaseChat() {
   const { id } = useParams(); // URL params structure: /diseases/:id/chat
@@ -79,6 +81,7 @@ export default function DiseaseChat() {
         id: doc.id,
         role: doc.data().role,
         message: doc.data().content,
+        status: doc.data().status,
       }));
       setMessages(list);
       setLoading(false);
@@ -200,11 +203,14 @@ export default function DiseaseChat() {
                   <p className="whitespace-pre-wrap">{item.message}</p>
                 ) : (
                   <div className="prose prose-invert prose-blue max-w-none prose-p:leading-relaxed prose-pre:bg-zinc-800 prose-pre:border prose-pre:border-zinc-700">
-                    <Markdown remarkPlugins={[remarkGfm]}>
-                      {item.message
-                        ? item.message.replace(/\\([#*_\-`>![\]()])/g, "$1")
-                        : ""}
-                    </Markdown>
+                    {item.status !== "loading" &&
+                    !/^ai is typing/i.test((item.message || "").trim()) ? (
+                      <Markdown remarkPlugins={[remarkGfm]}>
+                        {normalizeMarkdown(item.message)}
+                      </Markdown>
+                    ) : (
+                      <div className="animate-pulse w-4 h-4 bg-[#3b82f6] rounded-full" />
+                    )}
                   </div>
                 )}
               </div>
@@ -221,7 +227,7 @@ export default function DiseaseChat() {
           className="flex items-end gap-2 max-w-4xl mx-auto relative group"
         >
           <div className="flex-1 bg-zinc-800 border border-zinc-700 focus-within:border-[#3b82f6] focus-within:ring-1 focus-within:ring-[#3b82f6] rounded-2xl transition-all shadow-sm">
-            <textarea
+            <AutoGrowTextarea
               value={userMsg}
               onChange={(e) => setUserMsg(e.target.value)}
               onKeyDown={(e) => {
@@ -230,8 +236,10 @@ export default function DiseaseChat() {
                   handleSend();
                 }
               }}
+              minHeight={52}
+              maxHeight={160}
               placeholder="Ask anything about this condition..."
-              className="w-full bg-transparent text-white px-4 py-3.5 max-h-32 min-h-[52px] focus:outline-none resize-none placeholder:text-zinc-500 block"
+              className="w-full bg-transparent text-white px-4 py-3.5 focus:outline-none placeholder:text-zinc-500 block"
               rows={1}
             />
           </div>

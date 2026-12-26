@@ -22,3 +22,8 @@
 - Added an 18+ age restriction on account creation in `client/src/pages/auth/Signup.jsx` (both date picker max date and form validation).
 - Updated the age check in `client/src/pages/EditProfile.jsx` from 15+ to 18+ so users cannot set an underage DOB after signup.
 - Fixed `calculateAge` in `client/src/pages/Profile.jsx` to use exact calendar dates and handle invalid or future dates.
+- Added `client/src/components/AutoGrowTextarea.jsx`. It grows smoothly as you type, stops at a fixed max height, and then shows a scrollbar.
+- Replaced every `<textarea>` across `Home.jsx`, `DiseaseChat.jsx`, `Diseases.jsx`, `EditProfile.jsx`, and `ReportProblem.jsx` with `AutoGrowTextarea`.
+- Added `client/src/utils/normalizeMarkdown.js` to fix escaped newlines, quotes, and code fences from AI replies so Markdown renders cleanly instead of raw text.
+- Applied `normalizeMarkdown` in `DiseaseChat.jsx`, `DiseaseDetail.jsx` (recommendations and analysis), `Home.jsx`, `GetSummary.jsx`, and `ManageSummary.jsx`. Also added the loading dot in `DiseaseChat.jsx`.
+- Added a Markdown cleanup step in `python-server/diseases/disease_analysis.py` before returning JSON replies.

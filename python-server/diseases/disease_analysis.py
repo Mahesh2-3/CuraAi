@@ -82,6 +82,18 @@ Conversation:
     )
 
     ai_text = response.choices[0].message.content.strip()
+    if ai_text.startswith("```"):
+        lines = ai_text.splitlines()
+        if len(lines) >= 2 and lines[-1].strip() == "```":
+            ai_text = "\n".join(lines[1:-1]).strip()
+
     parsed = json.loads(ai_text)
+    if isinstance(parsed.get("reply"), str) and "\\n" in parsed["reply"]:
+        parsed["reply"] = (
+            parsed["reply"]
+            .replace("\\r\\n", "\n")
+            .replace("\\n", "\n")
+            .replace("\\t", "\t")
+        )
 
     return jsonify(parsed)

@@ -14,6 +14,7 @@ import { doc, getDoc } from "firebase/firestore";
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { RefreshCw, FileText } from "lucide-react";
+import { normalizeMarkdown } from "../utils/normalizeMarkdown";
 
 const TABS = [
   { label: "7 Days", value: "7d" },
@@ -164,7 +165,7 @@ export default function GetSummary() {
           <div className="prose prose-invert prose-blue max-w-none prose-p:leading-relaxed prose-pre:bg-zinc-800 prose-pre:border prose-pre:border-zinc-700">
             <Markdown remarkPlugins={[remarkGfm]}>
               {markdown
-                ? markdown.replace(/\\([#*_\-`>![\]()])/g, "$1")
+                ? normalizeMarkdown(markdown)
                 : "No summary available for this time period."}
             </Markdown>
           </div>

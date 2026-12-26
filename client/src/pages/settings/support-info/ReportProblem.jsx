@@ -10,6 +10,7 @@ import { Link } from "react-router-dom";
 import { ArrowLeft, Send } from "lucide-react";
 import { useState } from "react";
 import { useAuth } from "../../../context/authContext";
+import AutoGrowTextarea from "../../../components/AutoGrowTextarea";
 
 export default function ReportProblem() {
   const [issue, setIssue] = useState("");
@@ -119,13 +120,15 @@ export default function ReportProblem() {
             <label className="text-sm font-medium text-zinc-300 ml-1">
               Details
             </label>
-            <textarea
+            <AutoGrowTextarea
               required
               rows={5}
+              minHeight={128}
+              maxHeight={240}
               value={details}
               onChange={(e) => setDetails(e.target.value)}
               placeholder="Please provide as much detail as possible..."
-              className="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-[#3b82f6] focus:ring-1 focus:ring-[#3b82f6] transition-colors resize-none"
+              className="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-[#3b82f6] focus:ring-1 focus:ring-[#3b82f6] transition-colors"
             />
           </div>
 

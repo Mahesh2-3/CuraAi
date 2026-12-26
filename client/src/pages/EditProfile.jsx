@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import ConfirmModal from "../components/ConfirmModal";
+import AutoGrowTextarea from "../components/AutoGrowTextarea";
 import { uploadFileToCloudinary } from "../utils/uploadCloudinary";
 
 export default function EditProfile() {
@@ -522,14 +523,16 @@ export default function EditProfile() {
                   <label className="text-sm font-medium text-zinc-300 ml-1">
                     Chronic Conditions (comma-separated)
                   </label>
-                  <textarea
+                  <AutoGrowTextarea
                     rows={2}
+                    minHeight={72}
+                    maxHeight={180}
                     value={formData.chronic}
                     onChange={(e) =>
                       setFormData({ ...formData, chronic: e.target.value })
                     }
                     placeholder="Asthma, Diabetes..."
-                    className="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-[#3b82f6] focus:ring-1 focus:ring-[#3b82f6] transition-colors resize-none"
+                    className="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-[#3b82f6] focus:ring-1 focus:ring-[#3b82f6] transition-colors"
                   />
                 </div>
 
@@ -537,14 +540,16 @@ export default function EditProfile() {
                   <label className="text-sm font-medium text-zinc-300 ml-1">
                     Allergies (comma-separated)
                   </label>
-                  <textarea
+                  <AutoGrowTextarea
                     rows={2}
+                    minHeight={72}
+                    maxHeight={180}
                     value={formData.allergies}
                     onChange={(e) =>
                       setFormData({ ...formData, allergies: e.target.value })
                     }
                     placeholder="Peanuts, Penicillin..."
-                    className="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-[#3b82f6] focus:ring-1 focus:ring-[#3b82f6] transition-colors resize-none"
+                    className="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-[#3b82f6] focus:ring-1 focus:ring-[#3b82f6] transition-colors"
                   />
                 </div>
               </div>

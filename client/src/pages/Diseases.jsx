@@ -14,6 +14,7 @@ import { auth, db } from "../lib/firebaseConfig";
 import { collection, onSnapshot, orderBy, query } from "firebase/firestore";
 import { Plus, ChevronRight, Activity } from "lucide-react";
 import ConfirmModal from "../components/ConfirmModal";
+import AutoGrowTextarea from "../components/AutoGrowTextarea";
 
 export default function Diseases() {
   const [diseases, setDiseases] = useState([]);
@@ -286,12 +287,14 @@ export default function Diseases() {
                 <label className="block text-sm font-medium text-zinc-300 mb-1.5">
                   Details & Notes
                 </label>
-                <textarea
+                <AutoGrowTextarea
                   placeholder="Diagnosed in 2020, currently taking..."
                   value={diseaseDetails}
                   onChange={(e) => setDiseaseDetails(e.target.value)}
+                  minHeight={108}
+                  maxHeight={220}
                   rows={4}
-                  className="w-full bg-zinc-800 border max-md:text-sm border-zinc-700 rounded-xl px-4 py-3 text-white focus:outline-none max-md:placeholder:text-xs focus:border-[#3b82f6] focus:ring-1 focus:ring-[#3b82f6] transition-colors resize-none"
+                  className="w-full bg-zinc-800 border max-md:text-sm border-zinc-700 rounded-xl px-4 py-3 text-white focus:outline-none max-md:placeholder:text-xs focus:border-[#3b82f6] focus:ring-1 focus:ring-[#3b82f6] transition-colors"
                 />
               </div>
             </div>

@@ -13,6 +13,9 @@ import { useAuth } from "../context/authContext";
 import { db } from "../lib/firebaseConfig";
 import { doc, getDoc } from "firebase/firestore";
 import { ArrowLeft, MessageSquare, Activity } from "lucide-react";
+import Markdown from "react-markdown";
+import remarkGfm from "remark-gfm";
+import { normalizeMarkdown } from "../utils/normalizeMarkdown";
 import {
   Chart as ChartJS,
   CategoryScale,
@@ -209,7 +212,11 @@ export default function DiseaseDetail() {
                   <span className="text-[#3b82f6] font-medium shrink-0">
                     {index + 1}.
                   </span>
-                  <span>{rec}</span>
+                  <div className="prose prose-invert prose-blue max-w-none prose-p:my-0 prose-p:leading-relaxed">
+                    <Markdown remarkPlugins={[remarkGfm]}>
+                      {normalizeMarkdown(rec)}
+                    </Markdown>
+                  </div>
                 </li>
               ))}
             </ul>
@@ -235,7 +242,11 @@ export default function DiseaseDetail() {
                   <span className="text-[#3b82f6] font-medium shrink-0">
                     {index + 1}.
                   </span>
-                  <span>{point}</span>
+                  <div className="prose prose-invert prose-blue max-w-none prose-p:my-0 prose-p:leading-relaxed">
+                    <Markdown remarkPlugins={[remarkGfm]}>
+                      {normalizeMarkdown(point)}
+                    </Markdown>
+                  </div>
                 </li>
               ))}
             </ul>

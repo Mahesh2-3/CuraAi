@@ -14,6 +14,7 @@ import { doc, getDoc, updateDoc, deleteDoc } from "firebase/firestore";
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import ConfirmModal from "../../../components/ConfirmModal";
+import { normalizeMarkdown } from "../../../utils/normalizeMarkdown";
 
 const summaryOptions = [
   { id: "chat", label: "Using chat data" },
@@ -198,9 +199,7 @@ export default function ManageSummary() {
                   <div className="p-5 border-t border-zinc-700 bg-zinc-850/50">
                     <div className="prose prose-invert prose-blue max-w-none prose-p:leading-relaxed prose-pre:bg-zinc-800 prose-pre:border prose-pre:border-zinc-700">
                       <Markdown remarkPlugins={[remarkGfm]}>
-                        {data.markdown
-                          ? data.markdown.replace(/\\([#*_\-`>![\]()])/g, "$1")
-                          : ""}
+                        {normalizeMarkdown(data.markdown)}
                       </Markdown>
                     </div>
 

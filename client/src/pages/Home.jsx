@@ -28,6 +28,8 @@ import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm"; // MD plugin supporting GFM components (such as table styling, link shortcuts)
 import { Send } from "lucide-react";
 import ChatAttachment from "../components/ChatAttachment";
+import AutoGrowTextarea from "../components/AutoGrowTextarea";
+import { normalizeMarkdown } from "../utils/normalizeMarkdown";
 
 export default function Home() {
   // Access current active conversation settings from global conversation context
@@ -41,7 +43,6 @@ export default function Home() {
   
   // References targeting UI elements for layout and scroll adjustments
   const messagesEndRef = useRef(null);
-  const textareaRef = useRef(null);
 
   /* ========================================================
      AUTO SCROLL UTILITY
@@ -105,10 +106,6 @@ export default function Home() {
 
     const content = userMsg.trim();
     setUserMsg("");
-    // Reset textarea heights to original bounds
-    if (textareaRef.current) {
-      textareaRef.current.style.height = "auto";
-    }
 
     // 1. OPTIMISTIC UI UPDATE
     // Give user instant visual feedback before DB commits execute
@@ -269,7 +266,7 @@ export default function Home() {
                 <div className="prose prose-invert prose-blue max-w-none prose-p:leading-relaxed prose-pre:bg-zinc-800 prose-pre:border prose-pre:border-zinc-700">
                   {item.message != "Ai is typing..." ? (
                     <Markdown remarkPlugins={[remarkGfm]}>
-                      {item.message.replace(/\\([#*_\-`>![\]()])/g, "$1")}
+                      {normalizeMarkdown(item.message)}
                     </Markdown>
                   ) : (
                     <div className="animate-pulse w-4 h-4 bg-[#3b82f6] rounded-full" />
@@ -289,22 +286,19 @@ export default function Home() {
           className="flex items-center gap-2 max-w-4xl mx-auto relative group"
         >
           <div className="flex-1 bg-zinc-800 border border-zinc-700 focus-within:border-[#3b82f6] focus-within:ring-1 focus-within:ring-[#3b82f6] rounded-2xl transition-all shadow-sm">
-            <textarea
-              ref={textareaRef}
+            <AutoGrowTextarea
               value={userMsg}
-              onChange={(e) => {
-                setUserMsg(e.target.value);
-                e.target.style.height = "auto";
-                e.target.style.height = `${e.target.scrollHeight}px`;
-              }}
+              onChange={(e) => setUserMsg(e.target.value)}
               onKeyDown={(e) => {
                 if (e.key === "Enter" && !e.shiftKey) {
                   e.preventDefault();
                   handleSend();
                 }
               }}
+              minHeight={52}
+              maxHeight={160}
               placeholder="Describe your symptoms.."
-              className="w-full bg-transparent text-white px-4 py-3.5 max-h-32 min-h-[52px] focus:outline-none resize-none placeholder:text-zinc-500 block overflow-y-auto hide-scrollbar"
+              className="w-full bg-transparent text-white px-4 py-3.5 focus:outline-none placeholder:text-zinc-500 block"
               rows={1}
             />
           </div>
