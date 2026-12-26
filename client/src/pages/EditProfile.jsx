@@ -337,10 +337,7 @@ export default function EditProfile() {
                     Full Name
                   </label>
                   <div className="relative">
-                    <User
-                      className="absolute left-3.5 top-3.5 text-slate-500"
-                      size={17}
-                    />
+                
                     <input
                       type="text"
                       maxLength={80}
@@ -348,7 +345,7 @@ export default function EditProfile() {
                       onChange={(e) =>
                         setFormData({ ...formData, name: e.target.value })
                       }
-                      className="field-input pl-10"
+                      className="field-input pl-20"
                       required
                     />
                   </div>
@@ -359,10 +356,7 @@ export default function EditProfile() {
                     Phone Number
                   </label>
                   <div className="relative">
-                    <Phone
-                      className="absolute left-3.5 top-3.5 text-slate-500"
-                      size={17}
-                    />
+          
                     <input
                       type="tel"
                       inputMode="numeric"
