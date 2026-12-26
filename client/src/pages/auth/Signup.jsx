@@ -36,6 +36,26 @@ const Signup = () => {
   const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [showTermsModal, setShowTermsModal] = useState(false);
 
+  const getAgeFromDob = (dobString) => {
+    const [year, month, day] = dobString.split("-").map(Number);
+    if (!year || !month || !day) return -1;
+    const today = new Date();
+    let age = today.getFullYear() - year;
+    const m = today.getMonth() + 1 - month;
+    if (m < 0 || (m === 0 && today.getDate() < day)) {
+      age--;
+    }
+    return age;
+  };
+
+  const getMaxAdultDob = () => {
+    const today = new Date();
+    const year = today.getFullYear() - 18;
+    const month = String(today.getMonth() + 1).padStart(2, "0");
+    const day = String(today.getDate()).padStart(2, "0");
+    return `${year}-${month}-${day}`;
+  };
+
   const validateForm = () => {
     if (!fullName.trim()) return (setError("Enter full name"), false);
     if (!email.trim()) return (setError("Enter email"), false);
@@ -46,6 +66,11 @@ const Signup = () => {
     if (password !== confirmPassword)
       return (setError("Passwords do not match"), false);
     if (!dob) return (setError("Select date of birth"), false);
+    if (getAgeFromDob(dob) < 18)
+      return (
+        setError("You must be at least 18 years old to create an account"),
+        false
+      );
     if (!gender) return (setError("Select gender"), false);
     if (!acceptedTerms)
       return (setError("You must accept the Terms and Policies"), false);
@@ -237,7 +262,7 @@ const Signup = () => {
                 <input
                   type="date"
                   value={dob}
-                  max={new Date().toISOString().split("T")[0]}
+                  max={getMaxAdultDob()}
                   onChange={(e) => setDob(e.target.value)}
                   className="w-full bg-zinc-800 border border-zinc-700 rounded-xl px-4 py-3 text-white placeholder:text-zinc-300 focus:outline-none focus:border-[#3b82f6] focus:ring-1 focus:ring-[#3b82f6] transition-colors [color-scheme:light]"
                 />

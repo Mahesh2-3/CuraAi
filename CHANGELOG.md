@@ -18,3 +18,7 @@
 - Added a temporary debug logger in `python-server/components/debug_logger.py`. It logs every incoming Flask request and every outgoing AI API request.
 - All three debug loggers hide sensitive fields like passwords, OTPs, and API keys.
 - Replaced unavailable Groq model `llama-3.3-70b-versatile` with `openai/gpt-oss-120b` in all five `python-server` files. It can also be changed using the `GROQ_MODEL` env variable.
+- Fixed date and age calculation in `python-server/get_summary.py`. It now parses ISO and Firestore dates, computes the exact age, and sends today's date to the AI.
+- Added an 18+ age restriction on account creation in `client/src/pages/auth/Signup.jsx` (both date picker max date and form validation).
+- Updated the age check in `client/src/pages/EditProfile.jsx` from 15+ to 18+ so users cannot set an underage DOB after signup.
+- Fixed `calculateAge` in `client/src/pages/Profile.jsx` to use exact calendar dates and handle invalid or future dates.

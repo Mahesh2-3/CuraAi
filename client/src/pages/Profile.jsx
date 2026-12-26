@@ -27,8 +27,16 @@ import {
 
 const calculateAge = (dob) => {
   if (!dob) return "N/A";
-  const diff = Date.now() - new Date(dob).getTime();
-  return Math.abs(new Date(diff).getUTCFullYear() - 1970);
+  const dobDate = new Date(dob);
+  if (Number.isNaN(dobDate.getTime())) return "N/A";
+  const today = new Date();
+  if (dobDate > today) return "N/A";
+  let age = today.getFullYear() - dobDate.getFullYear();
+  const m = today.getMonth() - dobDate.getMonth();
+  if (m < 0 || (m === 0 && today.getDate() < dobDate.getDate())) {
+    age--;
+  }
+  return age;
 };
 
 export default function Profile() {

@@ -172,11 +172,11 @@ export default function EditProfile() {
       if (m < 0 || (m === 0 && today.getDate() < dobDate.getDate())) {
         age--;
       }
-      if (age <= 14) {
+      if (age < 18) {
         setModalState({
           isOpen: true,
           title: "Validation Error",
-          message: "Age must be greater than 14 years.",
+          message: "Age must be at least 18 years.",
           type: "danger",
           isAlert: true,
         });
