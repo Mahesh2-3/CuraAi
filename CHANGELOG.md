@@ -28,3 +28,4 @@
 - Applied `normalizeMarkdown` in `DiseaseChat.jsx`, `DiseaseDetail.jsx` (recommendations and analysis), `Home.jsx`, `GetSummary.jsx`, and `ManageSummary.jsx`. Also added the loading dot in `DiseaseChat.jsx`.
 - Added a Markdown cleanup step in `python-server/diseases/disease_analysis.py` before returning JSON replies.
 - Added `.env.example` template files in `client/`, `server/`, and `python-server/` with placeholder values only. No real secrets were included.
+- Rewrote `README.md` in the root folder, `client/`, `server/`, and `python-server/` with badges, architecture diagram, setup steps, endpoint tables, and blank screenshot placeholders.
