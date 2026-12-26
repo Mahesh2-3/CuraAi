@@ -13,3 +13,7 @@
 - Cleaned up `python-server/analysis.py` so it reads JSON data only once.
 - Allowed disease API routes in `python-server` to work with or without a trailing slash. This stops HTTP 308 redirects on POST requests.
 - Stopped tracking Python cache files inside `__pycache__` folders. They are already listed in `.gitignore`.
+- Added a temporary fetch debug logger in `client/src/utils/debugLogger.js` and enabled it in `client/src/main.jsx`. It logs every outgoing client request and response.
+- Added a temporary debug logger in `server/debugLogger.js` and enabled it in `server/app.js`. It logs every incoming Express request and every outgoing Axios request.
+- Added a temporary debug logger in `python-server/components/debug_logger.py`. It logs every incoming Flask request and every outgoing AI API request.
+- All three debug loggers hide sensitive fields like passwords, OTPs, and API keys.

@@ -8,6 +8,7 @@ Disease symptoms LLM interpreter.
 
 from flask import Blueprint, request, jsonify
 from openai import OpenAI
+from components.debug_logger import create_logged_httpx_client
 import json
 from datetime import datetime
 
@@ -16,7 +17,8 @@ disease_analysis_bp = Blueprint("disease_analysis", __name__)
 import os
 client = OpenAI(
      api_key=os.environ.get("GROQ_API_KEY"),
-    base_url="https://api.groq.com/openai/v1"
+    base_url="https://api.groq.com/openai/v1",
+    http_client=create_logged_httpx_client()  # TEMPORARY: Remove when done debugging
 )
 
 @disease_analysis_bp.route("/", methods=["POST"], strict_slashes=False)
