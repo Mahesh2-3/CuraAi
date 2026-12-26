@@ -19,7 +19,7 @@ client = OpenAI(
     base_url="https://api.groq.com/openai/v1"
 )
 
-@disease_analysis_bp.route("/", methods=["POST"])
+@disease_analysis_bp.route("/", methods=["POST"], strict_slashes=False)
 def disease_analysis():
     data = request.get_json()
 

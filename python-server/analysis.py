@@ -21,7 +21,7 @@ client = OpenAI(
 
 @analysis_bp.route("/analysis", methods=["POST"])
 def analysis_func():
-    data = request.get_json()
+    data = request.get_json(silent=True)
 
     if not data or "conversation" not in data:
         return jsonify({"error": "Conversation data is required"}), 400
@@ -30,8 +30,7 @@ def analysis_func():
 
     # Convert conversation array into a readable transcript
     conversation_text = "\n".join(conversation)
-    data = request.get_json(silent=True)
-    basicInfo=data.get("basicInfo")
+    basicInfo = data.get("basicInfo")
     aiBehavior = data.get("aiBehavior")
     
     base_prompt = load_base_prompt();

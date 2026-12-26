@@ -33,7 +33,6 @@ app.register_blueprint(
     url_prefix="/disease/disease_analysis"
 )
 import re
-import os
 
 # Helper to get allowed origins from env
 def get_allowed_origins():

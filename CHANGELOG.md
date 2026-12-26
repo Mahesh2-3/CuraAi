@@ -9,3 +9,6 @@
 - Fixed threat percentage check in `chat.js` so a value of `0` is saved properly.
 - Added safe optional checks in `analysis.js` for missing conversation data.
 - Added missing input checks to `create-default.js` and `delete-convo.js`. Both routes now return error 400 when required IDs are missing.
+- Removed a duplicate `os` import in `python-server/main.py`.
+- Cleaned up `python-server/analysis.py` so it reads JSON data only once.
+- Allowed disease API routes in `python-server` to work with or without a trailing slash. This stops HTTP 308 redirects on POST requests.

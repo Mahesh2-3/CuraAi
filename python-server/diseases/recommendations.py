@@ -17,7 +17,7 @@ client = OpenAI(
     base_url="https://api.groq.com/openai/v1"
 )
 
-@recommendations_bp.route("/", methods=["POST"])
+@recommendations_bp.route("/", methods=["POST"], strict_slashes=False)
 def disease_recommendations():
     data = request.get_json()
 
