@@ -24,7 +24,10 @@ async function addDisease(userId, diseaseName, details) {
   try {
     const res = await getDefaultData(userId);
     if (!res.success) {
-      return;
+      return {
+        status: 404,
+        message: res?.message || "User not found",
+      };
     }
     const basicInfo = res.data?.basicInfo;
     const settings = res.data?.settings;
@@ -35,7 +38,7 @@ async function addDisease(userId, diseaseName, details) {
 
     // 🔹 Call Flask AI service
     const aiRes = await axios.post(
-      `${process.env.PYTHON_URL}/disease/recommendations`,
+      `${process.env.PYTHON_URL}/disease/recommendations/`,
       {
         basicInfo,
         aiBehavior: settings.aiBehavior,

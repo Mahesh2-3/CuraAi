@@ -13,6 +13,10 @@ router.post("/", async (req, res) => {
   try {
     const { userId } = req.body;
 
+    if (!userId) {
+      return res.status(400).json({ error: "Missing userId" });
+    }
+
     const settingsRef = db
       .collection("users")
       .doc(userId)

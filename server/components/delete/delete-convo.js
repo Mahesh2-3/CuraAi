@@ -13,6 +13,10 @@ const { admin, db } = require("../../firebase.js");
 router.post("/", async (req, res) => {
   const { userId, conversationId } = req.body;
 
+  if (!userId || !conversationId) {
+    return res.status(400).json({ error: "Missing userId or conversationId" });
+  }
+
   try {
     const db = admin.firestore();
 

@@ -32,7 +32,7 @@ const corsOptions = {
     const allowedOrigins = [
       process.env.FRONTEND_URL,
       process.env.FRONTEND_URL_ALT,
-      process.env.PYTHON_SERVER_URL,
+      process.env.PYTHON_URL,
     ].filter(Boolean);
 
     if (

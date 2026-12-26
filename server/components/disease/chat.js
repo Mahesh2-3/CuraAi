@@ -87,7 +87,7 @@ async function processAiResponse(userId, diseaseId) {
     };
 
     const aiResponse = await axios.post(
-      `${process.env.PYTHON_URL}/disease/disease_analysis`,
+      `${process.env.PYTHON_URL}/disease/disease_analysis/`,
       payload,
       { timeout: 120000 },
     );
@@ -116,7 +116,7 @@ async function processAiResponse(userId, diseaseId) {
     /* =========================
        UPDATE THREAT HISTORY
     ========================= */
-    if (threatUpdate?.percentage) {
+    if (typeof threatUpdate?.percentage === "number") {
       await diseaseRef.update({
         history: admin.firestore.FieldValue.arrayUnion({
           date: new Date().toISOString().split("T")[0],

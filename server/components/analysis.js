@@ -46,9 +46,9 @@ async function ProcessAnalysis(userId, conversationId) {
     basicInfo,
     aiBehavior: settings.aiBehavior,
     conversation: conversation,
-    report: fields.report || "No report Until Now",
+    report: fields?.report || "No report Until Now",
     reportUpdatedAt:
-      fields.reportUpdatedAt || admin.firestore.FieldValue.serverTimestamp(),
+      fields?.reportUpdatedAt || admin.firestore.FieldValue.serverTimestamp(),
   };
 
   try {
