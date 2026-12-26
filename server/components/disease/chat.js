@@ -125,8 +125,13 @@ async function processAiResponse(userId, diseaseId) {
       });
     }
   } catch (error) {
-    if (error.response) {
-    }
+    console.error(
+      "[disease-chat] Failed:",
+      error.code || "",
+      error.response?.status || "",
+      error.message,
+    );
+    throw error;
   }
 }
 

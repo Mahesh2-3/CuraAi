@@ -35,3 +35,6 @@
 - Improved profile image upload in `uploadCloudinary.js` and `EditProfile.jsx` with file type/size checks (max 5 MB), timeout, retry on network errors, clear error messages, and merge-safe Firestore writes.
 - Added strict input validation across login, signup, forgot password, onboarding, profile editing, diseases, chat, and report forms as well as backend auth and report routes.
 - Redesigned the UI with a cohesive slate-and-teal clinical theme, Plus Jakarta Sans & Inter fonts, split-panel auth layout (`AuthShell.jsx`), starter chat prompts, severity progress bars on disease cards, and dark-mode error states. Fixed the white divider bug in `Settings.jsx` and removed `alert()` in Delete Account.
+- Enabled `trust proxy` and silenced proxy header validation errors in `server/app.js` for Vercel.
+- Stopped swallowing errors silently in `ai-response.js`, `getdeaultData.js`, `analysis.js`, `get-summary.js`, `addDisease.js`, and `disease/chat.js`. They now log the exact failure reason and return HTTP 500 when something breaks.
+- Ran message queries in parallel inside `ai-response.js` and trimmed trailing slashes on `PYTHON_URL`.

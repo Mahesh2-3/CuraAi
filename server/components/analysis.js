@@ -73,6 +73,13 @@ async function ProcessAnalysis(userId, conversationId) {
         { merge: true },
       );
   } catch (error) {
+    console.error(
+      "[analysis] Failed:",
+      error.code || "",
+      error.response?.status || "",
+      error.message,
+    );
+    throw error;
   }
 }
 

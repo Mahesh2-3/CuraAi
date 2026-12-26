@@ -74,9 +74,15 @@ async function addDisease(userId, diseaseName, details) {
       message: "Successfully added",
     };
   } catch (error) {
+    console.error(
+      "[addDisease] Failed:",
+      error.code || "",
+      error.response?.status || "",
+      error.message,
+    );
     return {
       status: 500,
-      message: "Internal server error",
+      message: error.message || "Internal server error",
     };
   }
 }

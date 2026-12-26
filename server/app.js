@@ -26,6 +26,7 @@ const createDefault = require("./components/create-default");
 const authRoutes = require("./components/auth/otp");
 
 const app = express();
+app.set("trust proxy", 1);
 const port = process.env.PORT || 5000;
 
 const corsOptions = {
@@ -67,6 +68,9 @@ const reportRoute = require("./components/report");
 const limiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
   max: 100, // limit each IP to 100 requests per windowMs
+  standardHeaders: true,
+  legacyHeaders: false,
+  validate: { xForwardedForHeader: false, forwardedHeader: false },
   message: "Too many requests from this IP, please try again later.",
 });
 

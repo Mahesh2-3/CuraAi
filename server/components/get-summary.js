@@ -135,9 +135,16 @@ router.post("/", async (req, res) => {
       message: "Summary generated successfully",
     });
   } catch (err) {
+    console.error(
+      "[get-summary] Failed:",
+      err.code || "",
+      err.response?.status || "",
+      err.message,
+    );
     return res.status(500).json({
       success: false,
       error: "Failed to generate summary",
+      details: err.message,
     });
   }
 });

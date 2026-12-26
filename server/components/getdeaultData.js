@@ -20,7 +20,12 @@ async function getDefaultData(userId) {
     const userDoc = await db.collection("users").doc(userId).get();
 
     if (!userDoc.exists) {
-      throw new Error("User not found");
+      console.warn(`[getDefaultData] User document not found for userId=${userId}`);
+      return {
+        success: false,
+        data: {},
+        message: "User not found",
+      };
     }
 
     const userData = userDoc.data();
@@ -53,10 +58,11 @@ async function getDefaultData(userId) {
       message: "fetched data sucessfully",
     };
   } catch (error) {
+    console.error(`[getDefaultData] Failed for userId=${userId}:`, error.code || "", error.message);
     return {
       success: false,
       data: {},
-      message: "Internal Server Error",
+      message: error.message || "Internal Server Error",
     };
   }
 }
