@@ -12,3 +12,4 @@
 - Removed a duplicate `os` import in `python-server/main.py`.
 - Cleaned up `python-server/analysis.py` so it reads JSON data only once.
 - Allowed disease API routes in `python-server` to work with or without a trailing slash. This stops HTTP 308 redirects on POST requests.
+- Stopped tracking Python cache files inside `__pycache__` folders. They are already listed in `.gitignore`.
