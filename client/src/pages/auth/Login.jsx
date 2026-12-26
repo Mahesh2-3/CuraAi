@@ -1,22 +1,21 @@
 /**
  * Login.jsx
- * 
- * User Sign-in Page.
- * - Authenticates user credentials (email/password) using Firebase client SDKs.
- * - Routes successful authentication sessions directly to the application dashboard.
+ *
+ * User Sign-in Page with strict client-side validation and AuthShell layout.
  */
 
 import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { useAuth } from "../../context/authContext";
 import {
   listenToAuthChanges,
   signInUsingEmailAndPassword,
 } from "../../lib/auth";
-import { Mail, Eye, EyeOff } from "lucide-react";
+import { Mail, Lock, Eye, EyeOff, ArrowRight } from "lucide-react";
+import AuthShell from "../../components/AuthShell";
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const Login = () => {
-  const { user } = useAuth();
   const navigate = useNavigate();
 
   const [isPasswordShown, setIsPasswordShown] = useState(false);
@@ -25,60 +24,47 @@ const Login = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  /* ---------- AUTH LISTENER ---------- */
   useEffect(() => {
-    const unsubscribe = listenToAuthChanges(async (authUser) => {
-      if (authUser) {
-        navigate("/"); // Redirect to home if logged in
-      }
+    const unsubscribe = listenToAuthChanges((authUser) => {
+      if (authUser) navigate("/", { replace: true });
     });
-
     return unsubscribe;
   }, [navigate]);
 
-  /* ---------- VALIDATION ---------- */
   const validateForm = () => {
-    if (!email.trim()) {
-      setError("Please enter your email");
-      return false;
-    }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      setError("Please enter a valid email");
-      return false;
-    }
-    if (!password) {
-      setError("Please enter your password");
-      return false;
-    }
+    const cleanEmail = email.trim();
+    if (!cleanEmail) return setError("Please enter your email address."), false;
+    if (!EMAIL_RE.test(cleanEmail))
+      return setError("Please enter a valid email address."), false;
+    if (!password) return setError("Please enter your password."), false;
+    if (password.length < 6)
+      return setError("Password must be at least 6 characters."), false;
     return true;
   };
 
-  /* ---------- SIGN IN ---------- */
   const handleSignIn = async (e) => {
     e.preventDefault();
+    setError("");
     if (!validateForm()) return;
 
-    setError("");
     setLoading(true);
-
     try {
-      const res = await signInUsingEmailAndPassword(email, password);
+      const res = await signInUsingEmailAndPassword(email.trim(), password);
       if (!res.success) throw new Error(res.error);
-
-      navigate("/");
+      navigate("/", { replace: true });
     } catch (err) {
-      // Simplify error mapping
-      switch (err.message) {
-        case "Firebase: Error (auth/user-not-found).":
-        case "auth/user-not-found":
-          setError("Email not registered. Please sign up.");
-          break;
-        case "Firebase: Error (auth/wrong-password).":
-        case "auth/wrong-password":
-          setError("Incorrect password.");
-          break;
-        default:
-          setError("Sign in failed. Check your credentials.");
+      const msg = err?.message || "";
+      if (msg.includes("auth/user-not-found")) {
+        setError("No account found with this email. Please sign up.");
+      } else if (
+        msg.includes("auth/wrong-password") ||
+        msg.includes("auth/invalid-credential")
+      ) {
+        setError("Incorrect email or password. Please try again.");
+      } else if (msg.includes("auth/too-many-requests")) {
+        setError("Too many failed attempts. Please try again later.");
+      } else {
+        setError("Sign in failed. Please check your credentials.");
       }
     } finally {
       setLoading(false);
@@ -86,81 +72,108 @@ const Login = () => {
   };
 
   return (
-    <div className="flex h-screen w-full items-center justify-center bg-zinc-900 px-4">
-      <div className="w-full max-w-md bg-zinc-800 border border-zinc-700 rounded-2xl shadow-sm p-8">
-        <div className="mb-8 text-center">
-          <h1 className="text-3xl font-bold bg-gradient-to-r from-[#3b82f6] to-blue-600 bg-clip-text text-transparent mb-2">
-            CuraAi
-          </h1>
-          <p className="text-zinc-300">Welcome back! Sign in to continue.</p>
+    <AuthShell
+      title="Welcome back"
+      subtitle="Sign in to continue your personalized health workspace."
+      footer={
+        <>
+          Don&apos;t have an account?{" "}
+          <Link
+            to="/signup"
+            className="text-teal-400 hover:text-teal-300 font-medium transition-colors"
+          >
+            Create one
+          </Link>
+        </>
+      }
+    >
+      {error && (
+        <div
+          role="alert"
+          className="bg-rose-500/10 border border-rose-500/25 text-rose-300 rounded-xl px-4 py-3 mb-5 text-sm"
+        >
+          {error}
         </div>
+      )}
 
-        {error && (
-          <div className="bg-red-50 border border-red-200 text-red-600 rounded-lg p-3 mb-6 text-sm">
-            {error}
-          </div>
-        )}
-
-        <form onSubmit={handleSignIn} className="space-y-4">
+      <form onSubmit={handleSignIn} noValidate className="space-y-4">
+        <div className="space-y-1.5">
+          <label className="text-xs font-medium text-slate-300 ml-1">
+            Email Address
+          </label>
           <div className="relative">
+            <Mail
+              className="absolute left-3.5 top-3.5 text-slate-500"
+              size={17}
+            />
             <input
               type="email"
-              placeholder="Email"
+              autoComplete="email"
+              placeholder="you@example.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full bg-zinc-800 border border-zinc-700 rounded-xl px-4 py-3 text-white placeholder:text-zinc-300 focus:outline-none focus:border-[#3b82f6] focus:ring-1 focus:ring-[#3b82f6] transition-colors"
+              className="field-input pl-10"
               required
             />
-            <Mail
-              className="absolute right-4 top-3.5 text-zinc-300"
-              size={20}
-            />
           </div>
+        </div>
 
+        <div className="space-y-1.5">
+          <div className="flex items-center justify-between ml-1">
+            <label className="text-xs font-medium text-slate-300">
+              Password
+            </label>
+            <Link
+              to="/forgot-password"
+              className="text-xs text-teal-400 hover:text-teal-300 font-medium transition-colors"
+            >
+              Forgot password?
+            </Link>
+          </div>
           <div className="relative">
+            <Lock
+              className="absolute left-3.5 top-3.5 text-slate-500"
+              size={17}
+            />
             <input
               type={isPasswordShown ? "text" : "password"}
-              placeholder="Password"
+              autoComplete="current-password"
+              placeholder="Enter your password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full bg-zinc-800 border border-zinc-700 rounded-xl px-4 py-3 text-white placeholder:text-zinc-300 focus:outline-none focus:border-[#3b82f6] focus:ring-1 focus:ring-[#3b82f6] transition-colors"
+              className="field-input pl-10 pr-11"
               required
             />
             <button
               type="button"
-              onClick={() => setIsPasswordShown(!isPasswordShown)}
-              className="absolute right-4 top-3.5 text-zinc-300 hover:text-white transition-colors"
+              onClick={() => setIsPasswordShown((prev) => !prev)}
+              aria-label={isPasswordShown ? "Hide password" : "Show password"}
+              className="absolute right-3.5 top-3.5 text-slate-400 hover:text-slate-200 transition-colors"
             >
-              {isPasswordShown ? <EyeOff size={20} /> : <Eye size={20} />}
+              {isPasswordShown ? <EyeOff size={17} /> : <Eye size={17} />}
             </button>
           </div>
-
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full bg-[#3b82f6] hover:bg-[#2563eb] text-white font-medium py-3 rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed mt-2 shadow-[0_4px_14px_0_rgba(76,175,80,0.39)]"
-          >
-            {loading ? "Signing in..." : "Sign In"}
-          </button>
-        </form>
-
-        <div className="mt-8 text-center text-sm text-zinc-300">
-          <Link
-            to="/forgot-password"
-            className="text-[#3b82f6] hover:text-[#2563eb] font-medium block mb-3"
-          >
-            Forgot Password?
-          </Link>
-          Don't have an account?{" "}
-          <Link
-            to="/signup"
-            className="text-[#3b82f6] hover:text-[#2563eb] font-medium"
-          >
-            Sign Up
-          </Link>
         </div>
-      </div>
-    </div>
+
+        <button
+          type="submit"
+          disabled={loading}
+          className="btn-primary w-full py-3.5 mt-2 flex items-center justify-center gap-2 text-sm"
+        >
+          {loading ? (
+            <>
+              <span className="w-4 h-4 border-2 border-slate-900/30 border-t-slate-950 rounded-full animate-spin" />
+              Signing in...
+            </>
+          ) : (
+            <>
+              Sign In
+              <ArrowRight size={16} />
+            </>
+          )}
+        </button>
+      </form>
+    </AuthShell>
   );
 };
 

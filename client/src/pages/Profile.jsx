@@ -1,10 +1,8 @@
 /**
  * Profile.jsx
- * 
- * User Profile View.
- * - Renders user details, body parameters, bio details, and chronic allergy conditions.
- * - Displays profile pictures uploaded via Cloudinary.
- * - Offers links to settings and edit profile pages.
+ *
+ * User Profile View with elevated hero card, tabular stat tiles,
+ * and refined medical summary cards.
  */
 
 import { useState, useEffect } from "react";
@@ -13,16 +11,14 @@ import { useAuth } from "../context/authContext";
 import { db } from "../lib/firebaseConfig";
 import { doc, onSnapshot } from "firebase/firestore";
 import {
-  User,
   Settings,
   Edit3,
   LogOut,
   ChevronRight,
   Activity,
   Droplet,
-  Phone,
-  AlertCircle,
   Calendar,
+  User,
 } from "lucide-react";
 
 const calculateAge = (dob) => {
@@ -45,32 +41,47 @@ export default function Profile() {
 
   useEffect(() => {
     if (!user) return;
-    const unsubscribe = onSnapshot(doc(db, "users", user.uid), (doc) => {
-      setUserData(doc.data());
+    const unsubscribe = onSnapshot(doc(db, "users", user.uid), (snap) => {
+      setUserData(snap.data() || null);
     });
     return unsubscribe;
   }, [user]);
 
+  const stats = [
+    { label: "Age", value: calculateAge(userData?.dob), icon: Calendar },
+    {
+      label: "Gender",
+      value: userData?.gender
+        ? userData.gender.charAt(0).toUpperCase() + userData.gender.slice(1)
+        : "N/A",
+      icon: User,
+    },
+    {
+      label: "Weight",
+      value: userData?.weight ? `${userData.weight} kg` : "N/A",
+    },
+    {
+      label: "Height",
+      value: userData?.height ? `${userData.height} cm` : "N/A",
+    },
+  ];
+
   return (
-    <div className="flex flex-col h-full bg-zinc-900 p-4 md:p-6 lg:p-10 overflow-y-auto w-full">
-      <div className="max-w-3xl w-full mx-auto">
-        <div className="flex items-center gap-3 md:gap-4 mb-8">
-          <div className="w-10 h-10 md:w-12 md:h-12 bg-[#3b82f6]/10 rounded-xl flex items-center justify-center shrink-0">
-            <User className="text-[#3b82f6] w-6 h-6 md:w-7 md:h-7" />
-          </div>
-          <div>
-            <h1 className="text-xl md:text-3xl font-bold text-white">
-              Profile
-            </h1>
-            <p className="text-zinc-300 text-sm md:text-base">
-              Manage your account and preferences
-            </p>
-          </div>
+    <div className="flex flex-col h-full app-bg p-4 md:p-6 lg:p-10 overflow-y-auto w-full">
+      <div className="max-w-3xl w-full mx-auto animate-fade-up">
+        <div className="mb-8">
+          <h1 className="font-display text-2xl md:text-3xl font-bold text-white">
+            Profile
+          </h1>
+          <p className="text-slate-400 text-sm mt-1">
+            Manage your health snapshot, personal details, and preferences.
+          </p>
         </div>
 
-        {/* User Card */}
-        <div className="bg-zinc-800 border border-zinc-700 rounded-2xl p-6 shadow-sm mb-6 flex items-start sm:items-center gap-6 flex-col sm:flex-row">
-          <div className="w-20 h-20 rounded-full flex items-center justify-center shrink-0 border-2 border-zinc-700 overflow-hidden">
+        {/* Hero User Card */}
+        <div className="surface-card rounded-3xl p-6 sm:p-7 mb-6 relative overflow-hidden">
+          <div className="absolute -top-16 -right-16 w-48 h-48 rounded-full bg-teal-500/10 blur-2xl pointer-events-none" />
+          <div className="relative z-10 flex items-start sm:items-center gap-5 flex-col sm:flex-row">
             <img
               src={
                 userData?.profileImage ||
@@ -78,167 +89,154 @@ export default function Profile() {
                 "/images/defaultProfile.jpg"
               }
               alt="Profile"
-              className="w-full h-full object-cover"
+              className="w-20 h-20 rounded-2xl border-2 border-teal-400/30 object-cover shrink-0 shadow-lg"
             />
-          </div>
-          <div className="flex-1 min-w-0 w-full">
-            <h2 className="text-xl font-bold text-white truncate">
-              {userData?.name || userData?.fullName || "Loading..."}
-            </h2>
-            <p className="text-zinc-300 truncate mb-4">{user?.email}</p>
+            <div className="flex-1 min-w-0 w-full">
+              <h2 className="font-display text-xl sm:text-2xl font-bold text-white truncate">
+                {userData?.name ||
+                  userData?.fullName ||
+                  user?.displayName ||
+                  "User"}
+              </h2>
+              <p className="text-slate-400 text-sm truncate mb-4">
+                {user?.email}
+              </p>
 
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-2">
-              <div className="space-y-1">
-                <span className="text-xs text-zinc-500 uppercase tracking-wider font-medium">
-                  Age
-                </span>
-                <p className="text-sm text-white font-medium flex items-center gap-2">
-                  <Calendar size={14} className="text-[#3b82f6]" />{" "}
-                  {calculateAge(userData?.dob)}
-                </p>
-              </div>
-              <div className="space-y-1">
-                <span className="text-xs text-zinc-500 uppercase tracking-wider font-medium">
-                  Gender
-                </span>
-                <p className="text-sm text-white font-medium flex items-center gap-2">
-                  <User size={14} className="text-[#3b82f6]" />{" "}
-                  {userData?.gender || "N/A"}
-                </p>
-              </div>
-              <div className="space-y-1">
-                <span className="text-xs text-zinc-500 uppercase tracking-wider font-medium">
-                  Weight
-                </span>
-                <p className="text-sm text-white font-medium flex items-center gap-2">
-                  {userData?.weight ? `${userData.weight} kg` : "N/A"}
-                </p>
-              </div>
-              <div className="space-y-1">
-                <span className="text-xs text-zinc-500 uppercase tracking-wider font-medium">
-                  Height
-                </span>
-                <p className="text-sm text-white font-medium flex items-center gap-2">
-                  {userData?.height ? `${userData.height} cm` : "N/A"}
-                </p>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                {stats.map(({ label, value }) => (
+                  <div
+                    key={label}
+                    className="bg-white/[0.04] border border-white/[0.06] rounded-xl px-3.5 py-2.5"
+                  >
+                    <span className="text-[11px] text-slate-500 uppercase tracking-wider font-medium block">
+                      {label}
+                    </span>
+                    <p className="text-sm text-white font-semibold mt-0.5 tabular-nums">
+                      {value}
+                    </p>
+                  </div>
+                ))}
               </div>
             </div>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-          {/* Medical Info */}
-          <div className="bg-zinc-800 border border-zinc-700 rounded-2xl p-6 shadow-sm">
-            <h3 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
-              <Activity size={20} className="text-[#3b82f6]" /> Medical
-              Information
-            </h3>
-            <div className="space-y-4">
-              <div>
-                <span className="text-sm text-zinc-300 block mb-1">
-                  Blood Group
-                </span>
-                <div className="inline-flex items-center gap-2 bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-1.5 text-blue-600 font-medium">
-                  <Droplet size={16} />{" "}
-                  {userData?.bloodGroup || "Not specified"}
-                </div>
+        {/* Medical Info */}
+        <div className="surface-card rounded-2xl p-6 mb-6">
+          <h3 className="font-display text-base font-semibold text-white mb-5 flex items-center gap-2">
+            <Activity size={18} className="text-teal-400" />
+            Medical Information
+          </h3>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
+            <div>
+              <span className="text-xs text-slate-400 block mb-2">
+                Blood Group
+              </span>
+              <div className="inline-flex items-center gap-2 bg-teal-500/10 border border-teal-400/20 rounded-xl px-3.5 py-1.5 text-teal-300 font-semibold text-sm">
+                <Droplet size={15} />
+                {userData?.bloodGroup || "Not specified"}
               </div>
-              <div>
-                <span className="text-sm text-zinc-300 block mb-1">
-                  Chronic Conditions
-                </span>
-                <div className="flex flex-wrap gap-2">
-                  {userData?.chronic?.length > 0 ? (
-                    userData.chronic.map((condition, idx) => (
-                      <span
-                        key={idx}
-                        className="bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-1 text-sm text-white"
-                      >
-                        {condition}
-                      </span>
-                    ))
-                  ) : (
-                    <span className="text-zinc-500 text-sm italic">
-                      None specified
+            </div>
+
+            <div>
+              <span className="text-xs text-slate-400 block mb-2">
+                Chronic Conditions
+              </span>
+              <div className="flex flex-wrap gap-2">
+                {userData?.chronic?.length > 0 ? (
+                  userData.chronic.map((condition, idx) => (
+                    <span
+                      key={idx}
+                      className="bg-white/[0.05] border border-white/10 rounded-lg px-2.5 py-1 text-xs text-slate-200"
+                    >
+                      {condition}
                     </span>
-                  )}
-                </div>
+                  ))
+                ) : (
+                  <span className="text-slate-500 text-xs italic">
+                    None specified
+                  </span>
+                )}
               </div>
-              <div>
-                <span className="text-sm text-zinc-300 block mb-1">
-                  Allergies
-                </span>
-                <div className="flex flex-wrap gap-2">
-                  {userData?.allergies?.length > 0 ? (
-                    userData.allergies.map((allergy, idx) => (
-                      <span
-                        key={idx}
-                        className="bg-red-500/10 border border-red-500/20 text-red-100 rounded-lg px-3 py-1 text-sm"
-                      >
-                        {allergy}
-                      </span>
-                    ))
-                  ) : (
-                    <span className="text-zinc-500 text-sm italic">
-                      None specified
+            </div>
+
+            <div>
+              <span className="text-xs text-slate-400 block mb-2">
+                Allergies
+              </span>
+              <div className="flex flex-wrap gap-2">
+                {userData?.allergies?.length > 0 ? (
+                  userData.allergies.map((allergy, idx) => (
+                    <span
+                      key={idx}
+                      className="bg-rose-500/10 border border-rose-500/25 text-rose-300 rounded-lg px-2.5 py-1 text-xs"
+                    >
+                      {allergy}
                     </span>
-                  )}
-                </div>
+                  ))
+                ) : (
+                  <span className="text-slate-500 text-xs italic">
+                    None specified
+                  </span>
+                )}
               </div>
             </div>
           </div>
         </div>
 
-        {/* Options */}
-        <div className="bg-zinc-800 border border-zinc-700 rounded-2xl shadow-sm divide-y divide-zinc-700 overflow-hidden mb-6">
+        {/* Actions */}
+        <div className="surface-card rounded-2xl divide-y divide-white/[0.06] overflow-hidden">
           <Link
             to="/profile/edit"
-            className="flex items-center justify-between p-5 hover:bg-zinc-700/50 transition-colors group"
+            className="flex items-center justify-between p-4 sm:p-5 hover:bg-white/[0.04] transition-colors group"
           >
-            <div className="flex items-center gap-4">
-              <div className="w-10 h-10 bg-zinc-700 rounded-lg flex items-center justify-center group-hover:bg-zinc-600 transition-all">
-                <Edit3
-                  className="text-zinc-300 group-hover:text-white"
-                  size={20}
-                />
+            <div className="flex items-center gap-3.5">
+              <div className="w-10 h-10 bg-teal-500/10 border border-teal-400/20 rounded-xl flex items-center justify-center">
+                <Edit3 className="text-teal-400" size={18} />
               </div>
-              <span className="font-medium text-white">Edit Profile</span>
+              <div>
+                <p className="font-medium text-sm text-white">Edit Profile</p>
+                <p className="text-xs text-slate-500">
+                  Update photo, metrics, and medical details
+                </p>
+              </div>
             </div>
             <ChevronRight
-              className="text-zinc-300 group-hover:text-white"
-              size={20}
+              className="text-slate-500 group-hover:text-white group-hover:translate-x-0.5 transition-all"
+              size={18}
             />
           </Link>
 
           <Link
             to="/profile/settings"
-            className="flex items-center justify-between p-5 hover:bg-zinc-700/50 transition-colors group"
+            className="flex items-center justify-between p-4 sm:p-5 hover:bg-white/[0.04] transition-colors group"
           >
-            <div className="flex items-center gap-4">
-              <div className="w-10 h-10 bg-zinc-700 rounded-lg flex items-center justify-center group-hover:bg-zinc-600 transition-all">
-                <Settings
-                  className="text-zinc-300 group-hover:text-white"
-                  size={20}
-                />
+            <div className="flex items-center gap-3.5">
+              <div className="w-10 h-10 bg-sky-500/10 border border-sky-400/20 rounded-xl flex items-center justify-center">
+                <Settings className="text-sky-400" size={18} />
               </div>
-              <span className="font-medium text-white">Settings</span>
+              <div>
+                <p className="font-medium text-sm text-white">Settings</p>
+                <p className="text-xs text-slate-500">
+                  AI behavior, data control, and support
+                </p>
+              </div>
             </div>
             <ChevronRight
-              className="text-zinc-300 group-hover:text-white"
-              size={20}
+              className="text-slate-500 group-hover:text-white group-hover:translate-x-0.5 transition-all"
+              size={18}
             />
           </Link>
 
           <button
             onClick={logout}
-            className="w-full flex items-center justify-between p-5 hover:bg-red-500/10 transition-colors group text-left"
+            className="w-full flex items-center gap-3.5 p-4 sm:p-5 hover:bg-rose-500/10 transition-colors text-left"
           >
-            <div className="flex items-center gap-4">
-              <div className="w-10 h-10 bg-red-500/10 rounded-lg flex items-center justify-center group-hover:bg-red-500/20 transition-all">
-                <LogOut className="text-red-500" size={20} />
-              </div>
-              <span className="font-medium text-red-500">Logout</span>
+            <div className="w-10 h-10 bg-rose-500/10 border border-rose-500/20 rounded-xl flex items-center justify-center">
+              <LogOut className="text-rose-400" size={18} />
             </div>
+            <span className="font-medium text-sm text-rose-400">Logout</span>
           </button>
         </div>
       </div>

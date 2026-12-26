@@ -1,10 +1,8 @@
 /**
  * Layout.jsx
- * 
- * Layout component for the authenticated section of the CuraWeb application.
- * Manages responsive sidebar toggle behavior, lists recent chat conversations loaded
- * from Firestore, provides navigation links to settings/profile, and renders
- * the child pages via the React Router `Outlet`.
+ *
+ * Authenticated application shell with translucent slate sidebar,
+ * recent conversation history, and responsive mobile header.
  */
 
 import {
@@ -19,7 +17,6 @@ import { useAuth } from "../context/authContext";
 import { useConversation } from "../context/conversationContext";
 import { sidebarOptions } from "../constants/theme";
 import {
-  LogOut,
   Plus,
   MessageSquare,
   Settings,
@@ -54,11 +51,8 @@ export default function Layout() {
     let prevWidth = window.innerWidth;
     const handleResize = () => {
       const currWidth = window.innerWidth;
-      if (currWidth >= 768 && prevWidth < 768) {
-        setIsSidebarOpen(true);
-      } else if (currWidth < 768 && prevWidth >= 768) {
-        setIsSidebarOpen(false);
-      }
+      if (currWidth >= 768 && prevWidth < 768) setIsSidebarOpen(true);
+      else if (currWidth < 768 && prevWidth >= 768) setIsSidebarOpen(false);
       prevWidth = currWidth;
     };
     window.addEventListener("resize", handleResize);
@@ -71,35 +65,27 @@ export default function Layout() {
       collection(db, "users", user.uid, "conversations"),
       orderBy("updatedAt", "desc"),
     );
-    const unsubscribe = onSnapshot(q, (snapshot) => {
-      const data = snapshot.docs.map((doc) => ({
-        id: doc.id,
-        ...doc.data(),
-      }));
-      setConversations(data);
-      setConversationsLoading(false);
-    });
+    const unsubscribe = onSnapshot(
+      q,
+      (snapshot) => {
+        setConversations(snapshot.docs.map((d) => ({ id: d.id, ...d.data() })));
+        setConversationsLoading(false);
+      },
+      () => setConversationsLoading(false),
+    );
     return unsubscribe;
   }, [user]);
 
   const handleNewChat = () => {
     setActiveConversationId(null);
-    if (location.pathname !== "/") {
-      navigate("/");
-    }
+    if (location.pathname !== "/") navigate("/");
     if (window.innerWidth < 768) setIsSidebarOpen(false);
   };
 
   const handleSelectChat = (id) => {
     setActiveConversationId(id);
-    if (location.pathname !== "/") {
-      navigate("/");
-    }
+    if (location.pathname !== "/") navigate("/");
     if (window.innerWidth < 768) setIsSidebarOpen(false);
-  };
-
-  const toggleSidebar = () => {
-    setIsSidebarOpen((prev) => !prev);
   };
 
   const handleDeleteChat = (e, id) => {
@@ -111,13 +97,10 @@ export default function Layout() {
 
   const confirmDeleteChat = async () => {
     if (!user || !chatToDelete) return;
-
     try {
       if (activeConversationId === chatToDelete) {
         setActiveConversationId(null);
-        if (location.pathname !== "/") {
-          navigate("/");
-        }
+        if (location.pathname !== "/") navigate("/");
       }
       await deleteDoc(
         doc(db, "users", user.uid, "conversations", chatToDelete),
@@ -132,89 +115,78 @@ export default function Layout() {
 
   if (loading) {
     return (
-      <div className="flex h-screen bg-zinc-900 text-white overflow-hidden relative">
-        {/* Skeleton Sidebar */}
-        <aside className="hidden md:flex flex-col w-64 border-r border-zinc-700 bg-zinc-800 shadow-sm h-full p-4 z-30">
-          <div className="flex items-center gap-3 mb-6">
-            <div className="w-10 h-10 rounded-full bg-zinc-700 animate-pulse" />
-            <div className="h-6 w-24 bg-zinc-700 rounded animate-pulse" />
+      <div className="flex h-screen app-bg text-slate-100 overflow-hidden">
+        <aside className="hidden md:flex flex-col w-64 border-r border-white/[0.06] bg-[#0E1420]/90 h-full p-4">
+          <div className="flex items-center gap-3 mb-7">
+            <div className="w-9 h-9 rounded-xl bg-white/[0.06] animate-pulse" />
+            <div className="h-5 w-24 bg-white/[0.06] rounded animate-pulse" />
           </div>
-          <div className="space-y-2 mt-4">
-            {[1, 2, 3, 4, 5].map((i) => (
+          <div className="space-y-2">
+            {[1, 2, 3, 4].map((i) => (
               <div
                 key={i}
-                className="h-10 w-full bg-zinc-700 rounded-lg animate-pulse"
+                className="h-10 w-full bg-white/[0.04] rounded-xl animate-pulse"
               />
             ))}
           </div>
-          <div className="mt-auto pt-3 border-t border-zinc-700">
-            <div className="h-10 w-full bg-zinc-700 rounded-lg animate-pulse mb-2" />
-            <div className="h-14 w-full bg-zinc-700 rounded-lg animate-pulse" />
-          </div>
         </aside>
-
-        {/* Skeleton Main Content */}
-        <main className="flex-1 relative flex flex-col h-screen overflow-hidden p-6 lg:p-10">
-          <div className="max-w-4xl w-full mx-auto space-y-6">
-            <div className="h-8 w-1/3 bg-zinc-800 rounded-lg animate-pulse" />
-            <div className="h-32 w-full bg-zinc-800 rounded-xl animate-pulse" />
-            <div className="space-y-4">
-              <div className="h-20 w-3/4 bg-zinc-800 rounded-xl animate-pulse" />
-              <div className="h-40 w-full bg-zinc-800 rounded-xl animate-pulse" />
-            </div>
-          </div>
+        <main className="flex-1 flex items-center justify-center">
+          <div className="w-8 h-8 border-2 border-teal-500/20 border-t-teal-400 rounded-full animate-spin" />
         </main>
       </div>
     );
   }
 
-  if (!user) {
-    return <Navigate to="/login" replace />;
-  }
+  if (!user) return <Navigate to="/login" replace />;
 
   return (
-    <div className="flex h-screen bg-zinc-900 text-white overflow-hidden relative">
-      {/* Mobile Overlay */}
+    <div className="flex h-screen app-bg text-slate-100 overflow-hidden relative">
       {isSidebarOpen && (
         <div
-          className="md:hidden fixed inset-0 bg-black/50 z-20"
+          className="md:hidden fixed inset-0 bg-black/60 backdrop-blur-xs z-20"
           onClick={() => setIsSidebarOpen(false)}
         />
       )}
 
       {/* Sidebar */}
       <aside
-        className={`fixed flex flex-col w-64 border-r border-zinc-700 bg-zinc-800 shadow-sm h-full p-4 z-30 transition-transform duration-300 ${
+        className={`fixed flex flex-col w-64 border-r border-white/[0.06] bg-[#0D1320]/95 backdrop-blur-xl h-full p-4 z-30 transition-transform duration-300 ease-out ${
           isSidebarOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
-        <div className="flex items-center justify-between mb-6">
-          <div className="flex items-center gap-3 w-full">
+        <div className="flex items-center justify-between mb-6 px-1">
+          <Link to="/" className="flex items-center gap-2.5 min-w-0">
             <img
-              src={"/images/logo.png"}
-              alt="logo"
-              className="w-10 h-10 rounded-full border border-zinc-600 object-cover hover:opacity-80 transition-opacity"
+              src="/images/logo.png"
+              alt="CuraAi"
+              className="w-9 h-9 rounded-xl border border-white/10 object-cover shrink-0"
             />
-            <h1 className="text-2xl font-bold bg-gradient-to-r from-[#3b82f6] to-blue-600 bg-clip-text text-transparent">
-              CuraAi
-            </h1>
-          </div>
+            <div className="min-w-0">
+              <h1 className="font-display text-lg font-bold text-white leading-none">
+                CuraAi
+              </h1>
+              <p className="text-[10px] uppercase tracking-[0.16em] text-teal-400/90 mt-1">
+                Health Studio
+              </p>
+            </div>
+          </Link>
           <button
             onClick={() => setIsSidebarOpen(false)}
-            className="text-zinc-300 hover:text-white transition-colors"
+            className="text-slate-400 hover:text-white p-1.5 rounded-lg hover:bg-white/[0.06] transition-colors"
             aria-label="Close sidebar"
           >
-            <X size={24} />
+            <X size={18} />
           </button>
         </div>
 
         <nav className="flex flex-col overflow-hidden h-full">
-          {/* Main Menu Items */}
           <div className="space-y-1 shrink-0">
             {sidebarOptions.map((item) => {
-              const isActive = location.pathname === item.link;
+              const isActive =
+                item.link === "/"
+                  ? location.pathname === "/"
+                  : location.pathname.startsWith(item.link);
               const Icon = item.icon;
-
               return (
                 <Link
                   key={item.label}
@@ -222,51 +194,52 @@ export default function Layout() {
                   onClick={() =>
                     window.innerWidth < 768 && setIsSidebarOpen(false)
                   }
-                  className={`flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors ${
+                  className={`flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all text-sm ${
                     isActive
-                      ? "bg-[#3b82f6]/10 text-[#3b82f6]"
-                      : "text-zinc-500 hover:text-white hover:bg-zinc-700"
+                      ? "bg-teal-500/12 text-teal-300 border border-teal-400/20 font-medium"
+                      : "text-slate-400 hover:text-slate-100 hover:bg-white/[0.05] border border-transparent"
                   }`}
                 >
-                  <Icon size={20} />
-                  <span className="font-medium text-sm">{item.label}</span>
+                  <Icon
+                    size={18}
+                    className={isActive ? "text-teal-400" : "text-slate-400"}
+                  />
+                  <span>{item.label}</span>
                 </Link>
               );
             })}
           </div>
 
-          {/* Chat History Block (Taking remaining height visually via flex) */}
-          <div className="flex flex-col mt-4 pt-4 border-t border-zinc-700 flex-1 overflow-hidden shrink-0">
+          <div className="flex flex-col mt-5 pt-4 border-t border-white/[0.06] flex-1 overflow-hidden">
             <button
               onClick={handleNewChat}
-              className={`flex shrink-0 w-full items-center justify-center gap-3 px-3 py-2.5 rounded-lg transition-colors mb-2 ${
-                !activeConversationId && location.pathname === "/"
-                  ? "bg-[#3b82f6]/10 text-[#3b82f6] font-medium"
-                  : "text-zinc-300 hover:text-white bg-zinc-700"
-              }`}
+              className="btn-primary flex shrink-0 w-full items-center justify-center gap-2 px-3 py-2.5 text-sm mb-4"
             >
-              <Plus size={20} />
-              <span className="text-sm">New Chat</span>
+              <Plus size={17} />
+              <span>New Consultation</span>
             </button>
-            <div className="flex shrink-0 items-center justify-between px-3 mb-2 mt-4">
-              <span className="text-xs font-semibold text-zinc-300 uppercase tracking-wider">
+
+            <div className="px-2 mb-2">
+              <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-[0.14em]">
                 Recent Chats
               </span>
             </div>
 
             <div className="space-y-1 flex-1 overflow-y-auto hide-scrollbar pb-2">
               {conversationsLoading ? (
-                <>
-                  {[1, 2, 3].map((i) => (
-                    <div
-                      key={i}
-                      className="flex items-center gap-3 px-3 py-2 rounded-lg bg-zinc-800/50 animate-pulse"
-                    >
-                      <div className="w-4 h-4 rounded bg-zinc-700 shrink-0" />
-                      <div className="h-3 bg-zinc-700 rounded w-full" />
-                    </div>
-                  ))}
-                </>
+                [1, 2, 3].map((i) => (
+                  <div
+                    key={i}
+                    className="flex items-center gap-2.5 px-3 py-2 rounded-lg bg-white/[0.03] animate-pulse"
+                  >
+                    <div className="w-3.5 h-3.5 rounded bg-white/10 shrink-0" />
+                    <div className="h-3 bg-white/10 rounded w-full" />
+                  </div>
+                ))
+              ) : conversations.length === 0 ? (
+                <p className="text-xs text-slate-500 px-3 py-2">
+                  No conversations yet.
+                </p>
               ) : (
                 conversations.map((chat) => {
                   const isActive =
@@ -276,22 +249,22 @@ export default function Layout() {
                     <button
                       key={chat.id}
                       onClick={() => handleSelectChat(chat.id)}
-                      className={`group flex w-full items-center gap-3 px-3 py-2 rounded-lg transition-colors text-left shrink-0 ${
+                      className={`group flex w-full items-center gap-2.5 px-3 py-2 rounded-lg transition-colors text-left shrink-0 ${
                         isActive
-                          ? "bg-zinc-700 text-white font-medium"
-                          : "text-zinc-500 hover:text-white hover:bg-zinc-800"
+                          ? "bg-white/[0.08] text-white font-medium"
+                          : "text-slate-400 hover:text-slate-100 hover:bg-white/[0.04]"
                       }`}
                     >
-                      <MessageSquare size={16} className="shrink-0" />
+                      <MessageSquare size={14} className="shrink-0 opacity-70" />
                       <span className="truncate text-xs flex-1">
                         {chat.title || "New Chat"}
                       </span>
                       <div
                         onClick={(e) => handleDeleteChat(e, chat.id)}
-                        className="opacity-0 group-hover:opacity-100 text-zinc-500 hover:text-red-500 transition-all p-1 rounded hover:bg-red-500/10 shrink-0"
+                        className="opacity-0 group-hover:opacity-100 text-slate-500 hover:text-rose-400 transition-all p-1 rounded hover:bg-rose-500/10 shrink-0"
                         title="Delete chat"
                       >
-                        <Trash2 size={14} />
+                        <Trash2 size={13} />
                       </div>
                     </button>
                   );
@@ -301,24 +274,24 @@ export default function Layout() {
           </div>
         </nav>
 
-        {/* Bottom Actions */}
-        <div className="mt-auto pt-3 border-t border-zinc-700 shrink-0">
+        <div className="mt-auto pt-3 border-t border-white/[0.06] shrink-0 space-y-1">
           <Link
             to="/profile/settings"
             onClick={() => window.innerWidth < 768 && setIsSidebarOpen(false)}
-            className={`flex w-full items-center gap-3 px-3 py-2.5 rounded-lg transition-colors mb-1 ${
+            className={`flex w-full items-center gap-3 px-3 py-2.5 rounded-xl transition-colors text-sm ${
               location.pathname.startsWith("/profile/settings")
-                ? "bg-zinc-700 text-white"
-                : "text-zinc-500 hover:text-white hover:bg-zinc-700"
+                ? "bg-white/[0.08] text-white font-medium"
+                : "text-slate-400 hover:text-white hover:bg-white/[0.05]"
             }`}
           >
-            <Settings size={20} />
-            <span className="font-medium text-sm">Settings</span>
+            <Settings size={18} />
+            <span>Settings</span>
           </Link>
+
           <Link
             to="/profile"
             onClick={() => window.innerWidth < 768 && setIsSidebarOpen(false)}
-            className="flex items-center gap-3 px-3 py-2 mt-1 rounded-lg hover:bg-zinc-700 transition-colors w-full"
+            className="flex items-center gap-3 px-2.5 py-2 rounded-xl hover:bg-white/[0.05] transition-colors w-full"
           >
             <img
               src={
@@ -327,16 +300,16 @@ export default function Layout() {
                 "/images/defaultProfile.jpg"
               }
               alt="Profile"
-              className="w-10 h-10 rounded-full border border-zinc-600 object-cover shrink-0"
+              className="w-9 h-9 rounded-full border border-white/15 object-cover shrink-0"
             />
             <div className="flex flex-col min-w-0 flex-1">
-              <span className="font-medium text-sm text-white truncate">
+              <span className="font-medium text-sm text-slate-100 truncate">
                 {profile?.name ||
                   profile?.fullName ||
                   user?.displayName ||
                   "User"}
               </span>
-              <span className="text-xs text-zinc-500 truncate">
+              <span className="text-[11px] text-slate-500 truncate">
                 {user?.email}
               </span>
             </div>
@@ -344,39 +317,38 @@ export default function Layout() {
         </div>
       </aside>
 
-      {/* Main Content Area */}
+      {/* Main Content */}
       <main
-        className={`flex-1 relative flex flex-col h-screen overflow-hidden transition-all duration-300 ${isSidebarOpen ? "md:ml-64" : "ml-0"}`}
+        className={`flex-1 relative flex flex-col h-screen overflow-hidden transition-all duration-300 ${
+          isSidebarOpen ? "md:ml-64" : "ml-0"
+        }`}
       >
-        {/* Main Content Header for Global Toggle Button */}
         {!isSidebarOpen && (
           <>
-            {/* Desktop floating button */}
             <div className="hidden md:block absolute top-4 left-4 z-20">
               <button
-                onClick={toggleSidebar}
-                className="p-2 rounded-lg bg-zinc-800 text-zinc-300 hover:text-white shadow-md border border-zinc-700 hover:bg-zinc-700 transition-colors"
+                onClick={() => setIsSidebarOpen(true)}
+                className="p-2.5 rounded-xl surface-card text-slate-300 hover:text-white hover:bg-white/[0.08] transition-colors"
                 aria-label="Open sidebar"
               >
-                <Menu size={24} />
+                <Menu size={20} />
               </button>
             </div>
 
-            {/* Mobile Header Bar */}
-            <div className="md:hidden flex items-center justify-between px-4 py-3 bg-zinc-900/90 backdrop-blur-md border-b border-zinc-800 z-20 shrink-0">
-              <div className="flex items-center gap-3">
+            <div className="md:hidden flex items-center justify-between px-4 py-3 bg-[#0D1320]/90 backdrop-blur-md border-b border-white/[0.06] z-20 shrink-0">
+              <div className="flex items-center gap-2.5">
                 <button
-                  onClick={toggleSidebar}
-                  className="p-1.5 rounded-lg bg-zinc-800 text-zinc-300 hover:text-white shadow-sm border border-zinc-700 transition-colors"
+                  onClick={() => setIsSidebarOpen(true)}
+                  className="p-1.5 rounded-lg bg-white/[0.05] text-slate-300 hover:text-white border border-white/10"
                   aria-label="Open sidebar"
                 >
-                  <Menu size={20} />
+                  <Menu size={18} />
                 </button>
-                <h1 className="text-lg font-bold bg-gradient-to-r from-[#3b82f6] to-blue-600 bg-clip-text text-transparent">
+                <span className="font-display text-base font-bold text-white">
                   CuraAi
-                </h1>
+                </span>
               </div>
-              <Link to={"/profile"}>
+              <Link to="/profile">
                 <img
                   src={
                     profile?.profileImage ||
@@ -384,7 +356,7 @@ export default function Layout() {
                     "/images/defaultProfile.jpg"
                   }
                   alt="Profile"
-                  className="w-8 h-8 rounded-full border border-zinc-600 object-cover"
+                  className="w-8 h-8 rounded-full border border-white/15 object-cover"
                 />
               </Link>
             </div>
@@ -403,7 +375,7 @@ export default function Layout() {
           setChatToDelete(null);
         }}
         onConfirm={confirmDeleteChat}
-        title="Delete Chat"
+        title="Delete Conversation"
         message="Are you sure you want to delete this conversation? This action cannot be undone."
       />
     </div>

@@ -1,12 +1,9 @@
 /**
  * ConfirmModal.jsx
- * 
- * A reusable modal component for prompting confirmation from users.
- * Supports different action types (danger, success, info) with tailored icons,
- * colors, styles, and animation profiles. Can function as a confirm prompt or alert dialog.
+ *
+ * Reusable confirmation and alert dialog aligned with the CuraAi clinical slate theme.
  */
 
-import React from "react";
 import { AlertTriangle, X, CheckCircle, Info } from "lucide-react";
 
 export default function ConfirmModal({
@@ -18,69 +15,78 @@ export default function ConfirmModal({
   confirmText = "Delete",
   cancelText = "Cancel",
   isAlert = false,
-  type = "danger", // 'danger', 'success', 'info'
+  type = "danger",
 }) {
   if (!isOpen) return null;
 
   const typeConfig = {
     danger: {
-      icon: <AlertTriangle size={24} />,
-      iconBg: "bg-red-500/10",
-      iconColor: "text-red-500",
-      iconBorder: "border-red-500/20",
-      btnBg: "bg-red-500",
-      btnHover: "hover:bg-red-600",
-      shadow: "shadow-[0_4px_14px_0_rgba(239,68,68,0.39)]",
+      icon: <AlertTriangle size={22} />,
+      iconBg: "bg-rose-500/10",
+      iconColor: "text-rose-400",
+      iconBorder: "border-rose-500/25",
+      btnClass: "bg-rose-500 hover:bg-rose-400 text-white",
+    },
+    warning: {
+      icon: <AlertTriangle size={22} />,
+      iconBg: "bg-amber-500/10",
+      iconColor: "text-amber-400",
+      iconBorder: "border-amber-500/25",
+      btnClass: "bg-amber-500 hover:bg-amber-400 text-slate-950",
     },
     success: {
-      icon: <CheckCircle size={24} />,
+      icon: <CheckCircle size={22} />,
       iconBg: "bg-emerald-500/10",
-      iconColor: "text-emerald-500",
-      iconBorder: "border-emerald-500/20",
-      btnBg: "bg-emerald-500",
-      btnHover: "hover:bg-emerald-600",
-      shadow: "shadow-[0_4px_14px_0_rgba(16,185,129,0.39)]",
+      iconColor: "text-emerald-400",
+      iconBorder: "border-emerald-500/25",
+      btnClass: "bg-emerald-500 hover:bg-emerald-400 text-slate-950",
     },
     info: {
-      icon: <Info size={24} />,
-      iconBg: "bg-blue-500/10",
-      iconColor: "text-blue-500",
-      iconBorder: "border-blue-500/20",
-      btnBg: "bg-blue-500",
-      btnHover: "hover:bg-blue-600",
-      shadow: "shadow-[0_4px_14px_0_rgba(59,130,246,0.39)]",
+      icon: <Info size={22} />,
+      iconBg: "bg-teal-500/10",
+      iconColor: "text-teal-400",
+      iconBorder: "border-teal-500/25",
+      btnClass: "btn-primary",
     },
   };
 
   const currentConfig = typeConfig[type] || typeConfig.danger;
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-zinc-900/60 backdrop-blur-sm">
+    <div
+      className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm"
+      onClick={onClose}
+    >
       <div
-        className="bg-zinc-800 border border-zinc-700 w-full max-w-sm rounded-2xl p-6 shadow-2xl relative animate-in fade-in zoom-in-95 duration-200"
+        className="surface-card bg-[#111827]/95 w-full max-w-sm rounded-2xl p-6 shadow-2xl relative animate-fade-up"
         onClick={(e) => e.stopPropagation()}
       >
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 text-zinc-300 hover:text-white transition-colors"
+          aria-label="Close modal"
+          className="absolute top-4 right-4 text-slate-400 hover:text-white transition-colors p-1 rounded-lg hover:bg-white/[0.06]"
         >
-          <X size={20} />
+          <X size={18} />
         </button>
 
         <div className="flex flex-col items-center text-center">
           <div
-            className={`w-12 h-12 rounded-full flex items-center justify-center mb-4 border ${currentConfig.iconBg} ${currentConfig.iconColor} ${currentConfig.iconBorder}`}
+            className={`w-12 h-12 rounded-2xl flex items-center justify-center mb-4 border ${currentConfig.iconBg} ${currentConfig.iconColor} ${currentConfig.iconBorder}`}
           >
             {currentConfig.icon}
           </div>
-          <h2 className="text-xl font-bold text-white mb-2">{title}</h2>
-          <p className="text-zinc-300 text-sm mb-6">{message}</p>
+          <h2 className="font-display text-lg font-bold text-white mb-1.5">
+            {title}
+          </h2>
+          <p className="text-slate-400 text-sm leading-relaxed mb-6">
+            {message}
+          </p>
 
-          <div className="flex w-full gap-3">
+          <div className="flex w-full gap-2.5">
             {!isAlert && (
               <button
                 onClick={onClose}
-                className="flex-1 py-2.5 rounded-xl bg-zinc-700 text-white hover:bg-zinc-600 transition-colors font-medium border border-zinc-600"
+                className="flex-1 py-2.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] text-slate-200 transition-colors font-medium text-sm border border-white/10"
               >
                 {cancelText}
               </button>
@@ -90,7 +96,7 @@ export default function ConfirmModal({
                 if (onConfirm) onConfirm();
                 else onClose();
               }}
-              className={`flex-1 py-2.5 rounded-xl text-white transition-colors font-medium ${currentConfig.btnBg} ${currentConfig.btnHover} ${currentConfig.shadow}`}
+              className={`flex-1 py-2.5 rounded-xl transition-colors font-semibold text-sm ${currentConfig.btnClass}`}
             >
               {isAlert ? "OK" : confirmText}
             </button>

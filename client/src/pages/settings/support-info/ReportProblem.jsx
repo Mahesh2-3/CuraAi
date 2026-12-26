@@ -1,14 +1,12 @@
 /**
  * ReportProblem.jsx
- * 
- * Bug Reporting Page.
- * - Provides input forms to report system issues/bugs, dispatching alerts to the support team database.
+ *
+ * Bug Reporting Page using VITE_SERVER_URL with validation and inline feedback.
  */
 
-import React from "react";
-import { Link } from "react-router-dom";
-import { ArrowLeft, Send } from "lucide-react";
 import { useState } from "react";
+import { Link } from "react-router-dom";
+import { ArrowLeft, Send, CheckCircle2 } from "lucide-react";
 import { useAuth } from "../../../context/authContext";
 import AutoGrowTextarea from "../../../components/AutoGrowTextarea";
 
@@ -16,34 +14,46 @@ export default function ReportProblem() {
   const [issue, setIssue] = useState("");
   const [details, setDetails] = useState("");
   const [submitted, setSubmitted] = useState(false);
-  const { user } = useAuth();
+  const [error, setError] = useState("");
+  const { user, profile } = useAuth();
   const [loading, setLoading] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setError("");
+
+    const cleanDetails = details.trim();
+    if (!issue) return setError("Please select an issue category.");
+    if (cleanDetails.length < 10)
+      return setError("Please provide at least 10 characters of detail.");
+    if (cleanDetails.length > 2000)
+      return setError("Details must be 2000 characters or fewer.");
+
     setLoading(true);
     try {
-      const response = await fetch(
-        `${import.meta.env.VITE_BACKEND_URL}/report`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            userId: user?.uid || "",
-            userEmail: user?.email || "",
-            userName: user?.displayName || "",
-            issue,
-            details,
-          }),
-        },
-      );
+      const apiBase = import.meta.env.VITE_SERVER_URL;
+      const response = await fetch(`${apiBase}/report`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          userId: user?.uid || "",
+          userEmail: user?.email || "",
+          userName: profile?.name || user?.displayName || "",
+          issue,
+          details: cleanDetails,
+        }),
+      });
 
+      const data = await response.json().catch(() => ({}));
       if (!response.ok) {
-        throw new Error("Failed to submit report");
+        throw new Error(data.error || "Failed to submit report.");
       }
       setSubmitted(true);
-    } catch (error) {
-      alert("There was an error submitting your report. Please try again.");
+    } catch (err) {
+      setError(
+        err.message ||
+          "There was an error submitting your report. Please try again.",
+      );
     } finally {
       setLoading(false);
     }
@@ -51,21 +61,21 @@ export default function ReportProblem() {
 
   if (submitted) {
     return (
-      <div className="flex flex-col h-full bg-zinc-900 p-6 lg:p-10 overflow-y-auto w-full">
-        <div className="max-w-5xl w-full mx-auto flex flex-col items-center justify-center text-center mt-20">
-          <div className="w-16 h-16 bg-emerald-500/10 text-emerald-500 rounded-full flex items-center justify-center mb-6">
-            <Send size={32} />
+      <div className="flex flex-col h-full app-bg p-6 lg:p-10 overflow-y-auto w-full">
+        <div className="max-w-xl w-full mx-auto surface-card rounded-3xl p-10 text-center mt-16 animate-fade-up">
+          <div className="w-16 h-16 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 rounded-2xl flex items-center justify-center mx-auto mb-6">
+            <CheckCircle2 size={32} />
           </div>
-          <h2 className="text-2xl font-bold text-white mb-2">
-            Report Submited
+          <h2 className="font-display text-2xl font-bold text-white mb-2">
+            Report Submitted
           </h2>
-          <p className="text-zinc-300 mb-8">
-            Thank you for bringing this to our attention. Our team will look
-            into it.
+          <p className="text-slate-400 text-sm leading-relaxed mb-8">
+            Thank you for letting us know. Our team has logged your report and
+            will look into it shortly.
           </p>
           <Link
             to="/profile/settings/support-info"
-            className="px-6 py-3 bg-zinc-800 hover:bg-zinc-750 text-white rounded-xl font-medium transition-colors"
+            className="btn-primary inline-flex px-6 py-3 text-sm"
           >
             Back to Support
           </Link>
@@ -75,36 +85,47 @@ export default function ReportProblem() {
   }
 
   return (
-    <div className="flex flex-col h-full bg-zinc-900 p-6 lg:p-10 overflow-y-auto w-full">
-      <div className="max-w-5xl w-full mx-auto">
+    <div className="flex flex-col h-full app-bg p-4 md:p-6 lg:p-10 overflow-y-auto w-full">
+      <div className="max-w-3xl w-full mx-auto animate-fade-up">
         <div className="flex items-center gap-4 mb-8">
           <Link
             to="/profile/settings/support-info"
-            className="w-10 h-10 bg-zinc-800 border border-zinc-700 rounded-xl flex items-center justify-center hover:bg-zinc-800 transition-colors shadow-sm"
+            className="w-10 h-10 surface-card rounded-xl flex items-center justify-center hover:bg-white/[0.08] transition-colors"
           >
-            <ArrowLeft className="text-zinc-300" size={20} />
+            <ArrowLeft className="text-slate-300" size={18} />
           </Link>
-          <h1 className="text-2xl font-bold text-white">Report a Problem</h1>
+          <div>
+            <h1 className="font-display text-2xl font-bold text-white">
+              Report a Problem
+            </h1>
+            <p className="text-slate-400 text-sm">
+              Tell us what went wrong so we can fix it quickly.
+            </p>
+          </div>
         </div>
 
         <form
           onSubmit={handleSubmit}
-          className="bg-zinc-800 border border-zinc-700 rounded-2xl p-6 shadow-sm space-y-6"
+          noValidate
+          className="surface-card rounded-2xl p-6 sm:p-8 space-y-6"
         >
-          <p className="text-zinc-300 text-sm">
-            Describe the issue you're facing. Your feedback helps us improve the
-            app.
-          </p>
+          {error && (
+            <div
+              role="alert"
+              className="bg-rose-500/10 border border-rose-500/25 text-rose-300 rounded-xl px-4 py-3 text-sm"
+            >
+              {error}
+            </div>
+          )}
 
           <div className="space-y-1.5">
-            <label className="text-sm font-medium text-zinc-300 ml-1">
-              What went wrong?
+            <label className="text-xs font-medium text-slate-300 ml-1">
+              Issue Category
             </label>
             <select
-              required
               value={issue}
               onChange={(e) => setIssue(e.target.value)}
-              className="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-[#3b82f6] focus:ring-1 focus:ring-[#3b82f6] transition-colors appearance-none"
+              className="field-input appearance-none"
             >
               <option value="" disabled>
                 Select an issue category
@@ -117,32 +138,42 @@ export default function ReportProblem() {
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-sm font-medium text-zinc-300 ml-1">
-              Details
-            </label>
+            <div className="flex items-center justify-between ml-1">
+              <label className="text-xs font-medium text-slate-300">
+                Details
+              </label>
+              <span className="text-[11px] text-slate-500 tabular-nums">
+                {details.length}/2000
+              </span>
+            </div>
             <AutoGrowTextarea
-              required
               rows={5}
               minHeight={128}
-              maxHeight={240}
+              maxHeight={260}
+              maxLength={2000}
               value={details}
               onChange={(e) => setDetails(e.target.value)}
-              placeholder="Please provide as much detail as possible..."
-              className="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-[#3b82f6] focus:ring-1 focus:ring-[#3b82f6] transition-colors"
+              placeholder="Describe what you expected to happen and what happened instead..."
+              className="field-input"
             />
           </div>
 
           <button
             type="submit"
             disabled={loading}
-            className="w-full flex items-center justify-center gap-2 bg-[#3b82f6] hover:bg-[#2563eb] disabled:opacity-50 text-white px-8 py-3.5 rounded-xl font-medium transition-colors shadow-sm"
+            className="btn-primary w-full flex items-center justify-center gap-2 px-8 py-3.5 text-sm"
           >
             {loading ? (
-              <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+              <>
+                <span className="w-4 h-4 border-2 border-slate-900/30 border-t-slate-950 rounded-full animate-spin" />
+                Submitting...
+              </>
             ) : (
-              <Send size={18} />
+              <>
+                <Send size={16} />
+                Submit Report
+              </>
             )}
-            <span>{loading ? "Submitting..." : "Submit Report"}</span>
           </button>
         </form>
       </div>

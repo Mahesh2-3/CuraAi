@@ -1,9 +1,8 @@
 /**
  * Signup.jsx
  *
- * Account Registration Page.
- * - Manages user signup fields (email, password, phone number).
- * - Integrates Nodemailer email-based OTP verification before registering the user on Firebase.
+ * Account Registration Page with OTP verification, 18+ age check,
+ * full client-side input validation, and parallel post-signup writes.
  */
 
 import { useState } from "react";
@@ -13,7 +12,32 @@ import {
   signUpUsingEmailAndPassword,
   saveUserData,
 } from "../../lib/auth";
-import { User, Mail, Eye, EyeOff, Phone, Calendar } from "lucide-react";
+import { User, Mail, Lock, Eye, EyeOff, Phone, ArrowRight, X } from "lucide-react";
+import AuthShell from "../../components/AuthShell";
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const PHONE_RE = /^\d{10}$/;
+const OTP_RE = /^\d{6}$/;
+
+const getAgeFromDob = (dobString) => {
+  const [year, month, day] = dobString.split("-").map(Number);
+  if (!year || !month || !day) return -1;
+  const today = new Date();
+  let age = today.getFullYear() - year;
+  const m = today.getMonth() + 1 - month;
+  if (m < 0 || (m === 0 && today.getDate() < day)) {
+    age--;
+  }
+  return age;
+};
+
+const getMaxAdultDob = () => {
+  const today = new Date();
+  const year = today.getFullYear() - 18;
+  const month = String(today.getMonth() + 1).padStart(2, "0");
+  const day = String(today.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+};
 
 const Signup = () => {
   const navigate = useNavigate();
@@ -23,7 +47,7 @@ const Signup = () => {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [phone, setPhone] = useState("");
-  const [dob, setDob] = useState(""); // Native date string YYYY-MM-DD
+  const [dob, setDob] = useState("");
   const [gender, setGender] = useState("");
 
   const [step, setStep] = useState(1);
@@ -36,63 +60,51 @@ const Signup = () => {
   const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [showTermsModal, setShowTermsModal] = useState(false);
 
-  const getAgeFromDob = (dobString) => {
-    const [year, month, day] = dobString.split("-").map(Number);
-    if (!year || !month || !day) return -1;
-    const today = new Date();
-    let age = today.getFullYear() - year;
-    const m = today.getMonth() + 1 - month;
-    if (m < 0 || (m === 0 && today.getDate() < day)) {
-      age--;
-    }
-    return age;
-  };
-
-  const getMaxAdultDob = () => {
-    const today = new Date();
-    const year = today.getFullYear() - 18;
-    const month = String(today.getMonth() + 1).padStart(2, "0");
-    const day = String(today.getDate()).padStart(2, "0");
-    return `${year}-${month}-${day}`;
-  };
-
   const validateForm = () => {
-    if (!fullName.trim()) return (setError("Enter full name"), false);
-    if (!email.trim()) return (setError("Enter email"), false);
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
-      return (setError("Invalid email"), false);
+    const cleanName = fullName.trim();
+    const cleanEmail = email.trim();
+    const cleanPhone = phone.trim();
+
+    if (cleanName.length < 3)
+      return setError("Full name must be at least 3 characters."), false;
+    if (cleanName.length > 80)
+      return setError("Full name must be 80 characters or fewer."), false;
+    if (/^\d+$/.test(cleanName))
+      return setError("Full name cannot contain only numbers."), false;
+    if (!cleanEmail || !EMAIL_RE.test(cleanEmail))
+      return setError("Please enter a valid email address."), false;
     if (password.length < 6)
-      return (setError("Password must be 6+ characters"), false);
+      return setError("Password must be at least 6 characters."), false;
     if (password !== confirmPassword)
-      return (setError("Passwords do not match"), false);
-    if (!dob) return (setError("Select date of birth"), false);
+      return setError("Passwords do not match."), false;
+    if (cleanPhone && !PHONE_RE.test(cleanPhone))
+      return setError("Phone number must be exactly 10 digits."), false;
+    if (!dob) return setError("Please select your date of birth."), false;
     if (getAgeFromDob(dob) < 18)
       return (
-        setError("You must be at least 18 years old to create an account"),
+        setError("You must be at least 18 years old to create an account."),
         false
       );
-    if (!gender) return (setError("Select gender"), false);
+    if (!gender) return setError("Please select your gender."), false;
     if (!acceptedTerms)
-      return (setError("You must accept the Terms and Policies"), false);
+      return setError("You must accept the Terms and Policies."), false;
     return true;
   };
 
   const handleSendOtp = async (e) => {
     e.preventDefault();
+    setError("");
     if (!validateForm()) return;
 
-    setError("");
     setLoading(true);
-
     try {
       const ipAddress = import.meta.env.VITE_SERVER_URL;
       const response = await fetch(`${ipAddress}/auth/send-otp`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: email.trim() }),
+        body: JSON.stringify({ email: email.trim().toLowerCase() }),
       });
-      const data = await response.json();
-      console.log(data);
+      const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error || "Failed to send OTP");
 
       setStep(2);
@@ -105,44 +117,46 @@ const Signup = () => {
 
   const handleVerifyOtp = async (e) => {
     e.preventDefault();
-    if (!otp || otp.length < 6) return setError("Enter a valid 6-digit OTP");
-
     setError("");
-    setLoading(true);
+    const cleanOtp = otp.trim();
+    if (!OTP_RE.test(cleanOtp)) {
+      return setError("Please enter a valid 6-digit OTP.");
+    }
 
+    setLoading(true);
     try {
+      const cleanEmail = email.trim().toLowerCase();
+      const cleanName = fullName.trim();
       const ipAddress = import.meta.env.VITE_SERVER_URL;
+
       const response = await fetch(`${ipAddress}/auth/verify-otp`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: email.trim(), otp }),
+        body: JSON.stringify({ email: cleanEmail, otp: cleanOtp }),
       });
-      const data = await response.json();
+      const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error || "Invalid OTP");
 
       // 1. Firebase Auth signup
       const authRes = await signUpUsingEmailAndPassword(
-        email,
+        cleanEmail,
         password,
-        fullName,
+        cleanName,
       );
+      if (!authRes.success) throw new Error(authRes.error);
 
-      if (!authRes.success) {
-        throw new Error(authRes.error);
-      }
+      // 2. Save profile data and create default settings in parallel
+      await Promise.all([
+        saveUserData(authRes.data.uid, cleanEmail, {
+          name: cleanName,
+          fullName: cleanName,
+          phone: phone.trim(),
+          dob: new Date(dob).toISOString(),
+          gender,
+        }),
+        CreateDefaultSettings(),
+      ]);
 
-      // 2. Save profile data to Firestore directly
-      await saveUserData(authRes.data.uid, email, {
-        name: fullName,
-        fullName,
-        phone,
-        dob: new Date(dob).toISOString(),
-        gender,
-      });
-
-      await CreateDefaultSettings();
-
-      // Redirect on success to Onboarding
       navigate("/onboarding");
     } catch (err) {
       setError(err.message || "Registration failed");
@@ -152,279 +166,310 @@ const Signup = () => {
   };
 
   return (
-    <div className="flex min-h-screen w-full items-center justify-center bg-zinc-900 px-4 py-12">
-      <div className="w-full max-w-lg bg-zinc-800 border border-zinc-700 rounded-2xl shadow-sm p-8">
-        <div className="mb-8 text-center">
-          <h1 className="text-3xl font-bold bg-gradient-to-r from-[#3b82f6] to-blue-600 bg-clip-text text-transparent mb-2">
-            Join CuraAi
-          </h1>
-          <p className="text-zinc-300">Create an account to get started.</p>
+    <AuthShell
+      title={step === 1 ? "Create your account" : "Verify your email"}
+      subtitle={
+        step === 1
+          ? "Set up your profile for personalized guidance (18+ only)."
+          : `Enter the 6-digit code sent to ${email.trim().toLowerCase()}.`
+      }
+      step={step}
+      totalSteps={2}
+      footer={
+        <>
+          Already have an account?{" "}
+          <Link
+            to="/login"
+            className="text-teal-400 hover:text-teal-300 font-medium transition-colors"
+          >
+            Sign In
+          </Link>
+        </>
+      }
+    >
+      {error && (
+        <div
+          role="alert"
+          className="bg-rose-500/10 border border-rose-500/25 text-rose-300 rounded-xl px-4 py-3 mb-5 text-sm"
+        >
+          {error}
         </div>
+      )}
 
-        {error && (
-          <div className="bg-red-50 border border-red-200 text-red-600 rounded-lg p-3 mb-6 text-sm">
-            {error}
+      {step === 1 ? (
+        <form onSubmit={handleSendOtp} noValidate className="space-y-3.5">
+          <div className="relative">
+            <User
+              className="absolute left-3.5 top-3.5 text-slate-500"
+              size={17}
+            />
+            <input
+              type="text"
+              placeholder="Full Name"
+              maxLength={80}
+              value={fullName}
+              onChange={(e) => setFullName(e.target.value)}
+              className="field-input pl-10"
+            />
           </div>
-        )}
 
-        {step === 1 ? (
-          <form onSubmit={handleSendOtp} className="space-y-4">
-            {/* Full Name */}
-            <div className="relative">
-              <input
-                type="text"
-                placeholder="Full Name"
-                value={fullName}
-                onChange={(e) => setFullName(e.target.value)}
-                className="w-full bg-zinc-800 border border-zinc-700 rounded-xl px-4 py-3 pl-11 text-white placeholder:text-zinc-300 focus:outline-none focus:border-[#3b82f6] focus:ring-1 focus:ring-[#3b82f6] transition-colors"
-              />
-              <User
-                className="absolute left-4 top-3.5 text-zinc-300"
-                size={18}
-              />
-            </div>
+          <div className="relative">
+            <Mail
+              className="absolute left-3.5 top-3.5 text-slate-500"
+              size={17}
+            />
+            <input
+              type="email"
+              placeholder="Email Address"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className="field-input pl-10"
+            />
+          </div>
 
-            {/* Email */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div className="relative">
-              <input
-                type="email"
-                placeholder="Email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="w-full bg-zinc-800 border border-zinc-700 rounded-xl px-4 py-3 pl-11 text-white placeholder:text-zinc-300 focus:outline-none focus:border-[#3b82f6] focus:ring-1 focus:ring-[#3b82f6] transition-colors"
+              <Lock
+                className="absolute left-3.5 top-3.5 text-slate-500"
+                size={17}
               />
-              <Mail
-                className="absolute left-4 top-3.5 text-zinc-300"
-                size={18}
-              />
-            </div>
-
-            {/* Password */}
-            <div className="relative">
               <input
                 type={isPasswordShown ? "text" : "password"}
-                placeholder="Password"
+                placeholder="Password (6+ chars)"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full bg-zinc-800 border border-zinc-700 rounded-xl px-4 py-3 text-white placeholder:text-zinc-300 focus:outline-none focus:border-[#3b82f6] focus:ring-1 focus:ring-[#3b82f6] transition-colors"
+                className="field-input pl-10 pr-10"
               />
               <button
                 type="button"
-                onClick={() => setIsPasswordShown(!isPasswordShown)}
-                className="absolute right-4 top-3.5 text-zinc-300 hover:text-white transition-colors"
+                onClick={() => setIsPasswordShown((p) => !p)}
+                aria-label="Toggle password visibility"
+                className="absolute right-3 top-3.5 text-slate-400 hover:text-slate-200 transition-colors"
               >
-                {isPasswordShown ? <EyeOff size={18} /> : <Eye size={18} />}
+                {isPasswordShown ? <EyeOff size={16} /> : <Eye size={16} />}
               </button>
             </div>
 
-            {/* Confirm Password */}
             <div className="relative">
+              <Lock
+                className="absolute left-3.5 top-3.5 text-slate-500"
+                size={17}
+              />
               <input
                 type={isConfirmPasswordShown ? "text" : "password"}
                 placeholder="Confirm Password"
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
-                className="w-full bg-zinc-800 border border-zinc-700 rounded-xl px-4 py-3 text-white placeholder:text-zinc-300 focus:outline-none focus:border-[#3b82f6] focus:ring-1 focus:ring-[#3b82f6] transition-colors"
+                className="field-input pl-10 pr-10"
               />
               <button
                 type="button"
-                onClick={() =>
-                  setIsConfirmPasswordShown(!isConfirmPasswordShown)
-                }
-                className="absolute right-4 top-3.5 text-zinc-300 hover:text-white transition-colors"
+                onClick={() => setIsConfirmPasswordShown((p) => !p)}
+                aria-label="Toggle confirm password visibility"
+                className="absolute right-3 top-3.5 text-slate-400 hover:text-slate-200 transition-colors"
               >
                 {isConfirmPasswordShown ? (
-                  <EyeOff size={18} />
+                  <EyeOff size={16} />
                 ) : (
-                  <Eye size={18} />
+                  <Eye size={16} />
                 )}
               </button>
             </div>
+          </div>
 
-            {/* Phone */}
-            <div className="relative">
-              <input
-                type="tel"
-                placeholder="Phone Number (Optional)"
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                className="w-full bg-zinc-800 border border-zinc-700 rounded-xl px-4 py-3 pl-11 text-white placeholder:text-zinc-300 focus:outline-none focus:border-[#3b82f6] focus:ring-1 focus:ring-[#3b82f6] transition-colors"
-              />
-              <Phone
-                className="absolute left-4 top-3.5 text-zinc-300"
-                size={18}
-              />
-            </div>
+          <div className="relative">
+            <Phone
+              className="absolute left-3.5 top-3.5 text-slate-500"
+              size={17}
+            />
+            <input
+              type="tel"
+              inputMode="numeric"
+              maxLength={10}
+              placeholder="Phone Number (Optional, 10 digits)"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value.replace(/\D/g, ""))}
+              className="field-input pl-10"
+            />
+          </div>
 
-            <div className="grid grid-cols-2 gap-4">
-              {/* DOB Picker (Native Browser Picker) */}
-              <div className="relative">
-                <input
-                  type="date"
-                  value={dob}
-                  max={getMaxAdultDob()}
-                  onChange={(e) => setDob(e.target.value)}
-                  className="w-full bg-zinc-800 border border-zinc-700 rounded-xl px-4 py-3 text-white placeholder:text-zinc-300 focus:outline-none focus:border-[#3b82f6] focus:ring-1 focus:ring-[#3b82f6] transition-colors [color-scheme:light]"
-                />
-              </div>
-
-              {/* Gender Dropdown */}
-              <div className="relative">
-                <select
-                  value={gender}
-                  onChange={(e) => setGender(e.target.value)}
-                  className="w-full bg-zinc-800 border border-zinc-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-[#3b82f6] focus:ring-1 focus:ring-[#3b82f6] transition-colors appearance-none"
-                >
-                  <option value="" disabled className="text-zinc-500">
-                    Select Gender
-                  </option>
-                  <option value="male">Male</option>
-                  <option value="female">Female</option>
-                  <option value="other">Other</option>
-                </select>
-              </div>
-            </div>
-
-            {/* Terms and Policies */}
-            <div className="flex items-center space-x-2 mt-4 mb-2">
-              <input
-                type="checkbox"
-                id="terms"
-                checked={acceptedTerms}
-                onChange={(e) => setAcceptedTerms(e.target.checked)}
-                className="w-4 h-4 rounded border-zinc-700 bg-zinc-800 text-[#3b82f6] focus:ring-[#3b82f6] focus:ring-1"
-              />
-              <label htmlFor="terms" className="text-sm text-zinc-300">
-                I accept the{" "}
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    setShowTermsModal(true);
-                  }}
-                  className="text-[#3b82f6] hover:underline hover:text-[#2563eb]"
-                >
-                  Terms and Policies
-                </button>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label className="block text-[11px] font-medium text-slate-400 mb-1 ml-1">
+                Date of Birth (18+)
               </label>
-            </div>
-
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full bg-[#3b82f6] hover:bg-[#2563eb] text-white font-medium py-3 rounded-xl transition-colors shadow-[0_4px_14px_0_rgba(76,175,80,0.39)] disabled:opacity-50 disabled:cursor-not-allowed mt-4"
-            >
-              {loading ? "Sending Code..." : "Continue"}
-            </button>
-          </form>
-        ) : (
-          <form onSubmit={handleVerifyOtp} className="space-y-4">
-            <div className="text-center mb-6">
-              <p className="text-zinc-300 text-sm">
-                We sent a verification code to{" "}
-                <span className="text-white font-semibold">{email}</span>
-              </p>
-            </div>
-
-            <div className="relative">
               <input
-                type="text"
-                placeholder="Enter 6-digit OTP"
-                value={otp}
-                onChange={(e) => setOtp(e.target.value)}
-                maxLength={6}
-                className="w-full bg-zinc-800 border border-zinc-700 rounded-xl px-4 py-3 text-center text-4xl tracking-[0.5em] font-mono text-white placeholder:text-zinc-500 focus:outline-none focus:border-[#3b82f6] focus:ring-1 focus:ring-[#3b82f6] transition-colors"
+                type="date"
+                value={dob}
+                max={getMaxAdultDob()}
+                onChange={(e) => setDob(e.target.value)}
+                className="field-input [color-scheme:dark]"
               />
             </div>
 
-            <button
-              type="submit"
-              disabled={loading || otp.length < 6}
-              className="w-full bg-[#3b82f6] hover:bg-[#2563eb] text-white font-medium py-3 rounded-xl transition-colors shadow-[0_4px_14px_0_rgba(76,175,80,0.39)] disabled:opacity-50 disabled:cursor-not-allowed mt-4"
-            >
-              {loading ? "Verifying..." : "Verify & Create Account"}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                setStep(1);
-                setOtp("");
-                setError("");
-              }}
-              disabled={loading}
-              className="w-full bg-transparent hover:bg-zinc-700 text-zinc-300 font-medium py-3 rounded-xl transition-colors mt-2"
-            >
-              Back to Details
-            </button>
-          </form>
-        )}
-
-        <div className="mt-8 text-center text-sm text-zinc-300">
-          Already have an account?{" "}
-          <Link
-            to="/login"
-            className="text-[#3b82f6] hover:text-[#2563eb] font-medium"
-          >
-            Sign In
-          </Link>
-        </div>
-      </div>
-
-      {/* Terms and Policies Modal */}
-      {showTermsModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-          <div className="bg-zinc-800 border border-zinc-700 w-full max-w-lg rounded-2xl p-6 shadow-xl max-h-[80vh] flex flex-col">
-            <h2 className="text-xl font-bold text-white mb-4">
-              Terms and Policies
-            </h2>
-            <div className="overflow-y-auto text-zinc-300 space-y-4 mb-6 pr-2">
-              <p>
-                Welcome to CuraAi! By accessing or using our services, you agree
-                to be bound by these terms.
-              </p>
-              <h3 className="text-lg font-semibold text-white">
-                1. Data Privacy
-              </h3>
-              <p>
-                We respect your privacy and are committed to protecting it. Your
-                medical data, chat history, and profile information are
-                encrypted and not shared with any third parties without your
-                explicit consent.
-              </p>
-              <h3 className="text-lg font-semibold text-white">
-                2. Medical Disclaimer
-              </h3>
-              <p>
-                The information provided by CuraAi is for informational purposes
-                only and is not a substitute for professional medical advice,
-                diagnosis, or treatment. Always seek the advice of your
-                physician or other qualified health provider with any questions
-                you may have regarding a medical condition.
-              </p>
-              <h3 className="text-lg font-semibold text-white">
-                3. User Responsibilities
-              </h3>
-              <p>
-                You are responsible for maintaining the confidentiality of your
-                account and password and for restricting access to your computer
-                or device. You agree to accept responsibility for all activities
-                that occur under your account.
-              </p>
+            <div>
+              <label className="block text-[11px] font-medium text-slate-400 mb-1 ml-1">
+                Gender
+              </label>
+              <select
+                value={gender}
+                onChange={(e) => setGender(e.target.value)}
+                className="field-input appearance-none"
+              >
+                <option value="" disabled>
+                  Select Gender
+                </option>
+                <option value="male">Male</option>
+                <option value="female">Female</option>
+                <option value="other">Other</option>
+              </select>
             </div>
-            <div className="mt-auto flex justify-end">
+          </div>
+
+          <label
+            htmlFor="terms"
+            className="flex items-center gap-2.5 pt-2 text-xs text-slate-400 cursor-pointer select-none"
+          >
+            <input
+              type="checkbox"
+              id="terms"
+              checked={acceptedTerms}
+              onChange={(e) => setAcceptedTerms(e.target.checked)}
+              className="w-4 h-4 rounded border-white/20 bg-[#0D1320] accent-teal-500"
+            />
+            <span>
+              I accept the{" "}
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.preventDefault();
+                  setShowTermsModal(true);
+                }}
+                className="text-teal-400 hover:text-teal-300 hover:underline font-medium"
+              >
+                Terms and Policies
+              </button>
+            </span>
+          </label>
+
+          <button
+            type="submit"
+            disabled={loading}
+            className="btn-primary w-full py-3.5 mt-2 flex items-center justify-center gap-2 text-sm"
+          >
+            {loading ? (
+              <>
+                <span className="w-4 h-4 border-2 border-slate-900/30 border-t-slate-950 rounded-full animate-spin" />
+                Sending code...
+              </>
+            ) : (
+              <>
+                Continue
+                <ArrowRight size={16} />
+              </>
+            )}
+          </button>
+        </form>
+      ) : (
+        <form onSubmit={handleVerifyOtp} noValidate className="space-y-4">
+          <input
+            type="text"
+            inputMode="numeric"
+            placeholder="000000"
+            value={otp}
+            onChange={(e) =>
+              setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))
+            }
+            maxLength={6}
+            className="field-input py-4 text-center text-3xl tracking-[0.55em] font-mono tabular-nums"
+          />
+
+          <button
+            type="submit"
+            disabled={loading || otp.length < 6}
+            className="btn-primary w-full py-3.5 text-sm flex items-center justify-center gap-2"
+          >
+            {loading ? (
+              <>
+                <span className="w-4 h-4 border-2 border-slate-900/30 border-t-slate-950 rounded-full animate-spin" />
+                Verifying...
+              </>
+            ) : (
+              "Verify & Create Account"
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setStep(1);
+              setOtp("");
+              setError("");
+            }}
+            disabled={loading}
+            className="w-full py-3 rounded-xl text-sm font-medium text-slate-300 hover:text-white bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.06] transition-colors"
+          >
+            Back to Details
+          </button>
+        </form>
+      )}
+
+      {showTermsModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+          <div className="surface-card w-full max-w-lg rounded-2xl p-6 shadow-2xl max-h-[80vh] flex flex-col">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="font-display text-xl font-bold text-white">
+                Terms and Policies
+              </h2>
               <button
                 type="button"
                 onClick={() => setShowTermsModal(false)}
-                className="bg-[#3b82f6] hover:bg-[#2563eb] text-white px-6 py-2 rounded-xl transition-colors shrink-0"
+                className="text-slate-400 hover:text-white transition-colors"
               >
-                Close
+                <X size={20} />
               </button>
             </div>
+            <div className="overflow-y-auto text-sm text-slate-300 space-y-4 mb-6 pr-2 leading-relaxed">
+              <p>
+                Welcome to CuraAi. By accessing or using our services, you agree
+                to be bound by these terms.
+              </p>
+              <h3 className="text-base font-semibold text-white">
+                1. Data Privacy
+              </h3>
+              <p>
+                Your medical data, chat history, and profile information are
+                stored securely and are not shared with third parties without
+                your explicit consent.
+              </p>
+              <h3 className="text-base font-semibold text-white">
+                2. Medical Disclaimer
+              </h3>
+              <p>
+                Information provided by CuraAi is for informational purposes
+                only and is not a substitute for professional medical advice,
+                diagnosis, or treatment.
+              </p>
+              <h3 className="text-base font-semibold text-white">
+                3. User Responsibilities
+              </h3>
+              <p>
+                You must be at least 18 years old to create an account and are
+                responsible for maintaining the confidentiality of your login
+                credentials.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowTermsModal(false)}
+              className="btn-primary self-end px-6 py-2.5 text-sm"
+            >
+              Close
+            </button>
           </div>
         </div>
       )}
-    </div>
+    </AuthShell>
   );
 };
 

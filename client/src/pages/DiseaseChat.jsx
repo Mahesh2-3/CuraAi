@@ -28,6 +28,8 @@ import { Send, ArrowLeft, Activity } from "lucide-react";
 import AutoGrowTextarea from "../components/AutoGrowTextarea";
 import { normalizeMarkdown } from "../utils/normalizeMarkdown";
 
+const MAX_MESSAGE_LENGTH = 2000;
+
 export default function DiseaseChat() {
   const { id } = useParams(); // URL params structure: /diseases/:id/chat
   const { user } = useAuth(); // Auth Context reference
@@ -96,6 +98,7 @@ export default function DiseaseChat() {
     if (!user || !userMsg.trim() || !id) return;
 
     const content = userMsg.trim();
+    if (content.length > MAX_MESSAGE_LENGTH) return;
     setUserMsg("");
     setSending(true);
 
@@ -150,20 +153,20 @@ export default function DiseaseChat() {
   }
 
   return (
-    <div className="flex flex-col h-full absolute inset-0 bg-zinc-900">
+    <div className="flex flex-col h-full absolute inset-0 app-bg">
       {/* Header */}
-      <div className="flex items-center gap-4 bg-zinc-800 border-b border-zinc-700 px-4 md:px-8 py-4 shrink-0 shadow-sm z-10">
+      <div className="flex items-center gap-4 bg-[#0D1320]/90 backdrop-blur-md border-b border-white/[0.06] px-4 md:px-8 py-4 shrink-0 z-10">
         <Link
           to={`/diseases/${id}`}
-          className="w-10 h-10 bg-zinc-800 border border-zinc-700 rounded-xl flex items-center justify-center hover:bg-zinc-700 transition-colors"
+          className="w-10 h-10 surface-card rounded-xl flex items-center justify-center hover:bg-white/[0.08] transition-colors"
         >
-          <ArrowLeft className="text-zinc-300" size={20} />
+          <ArrowLeft className="text-slate-300" size={18} />
         </Link>
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 bg-[#3b82f6]/10 rounded-xl flex items-center justify-center">
-            <Activity className="text-[#3b82f6]" size={20} />
+          <div className="w-10 h-10 bg-teal-500/10 border border-teal-400/20 rounded-xl flex items-center justify-center">
+            <Activity className="text-teal-400" size={18} />
           </div>
-          <h1 className="text-xl font-bold text-white truncate max-w-xs md:max-w-md">
+          <h1 className="font-display text-lg sm:text-xl font-bold text-white truncate max-w-xs md:max-w-md">
             {diseaseTitle}
           </h1>
         </div>
@@ -193,16 +196,16 @@ export default function DiseaseChat() {
               }`}
             >
               <div
-                className={`px-5 py-3.5 mt-1 text-[15px] leading-relaxed shadow-sm ${
+                className={`px-5 py-3.5 mt-1 text-[15px] leading-relaxed ${
                   item.role === "user"
-                    ? "bg-[#3b82f6] text-white rounded-2xl rounded-tr-sm max-w-[85%] md:max-w-[75%]"
-                    : "bg-zinc-800 border border-zinc-700 text-zinc-100 rounded-2xl rounded-tl-sm max-w-[95%] md:max-w-[85%]"
+                    ? "bg-gradient-to-br from-teal-600 to-cyan-600 text-white rounded-2xl rounded-tr-sm max-w-[85%] md:max-w-[75%] shadow-[0_8px_24px_-10px_rgba(20,184,166,0.5)]"
+                    : "surface-card text-slate-100 rounded-2xl rounded-tl-sm max-w-[95%] md:max-w-[85%]"
                 }`}
               >
                 {item.role === "user" ? (
                   <p className="whitespace-pre-wrap">{item.message}</p>
                 ) : (
-                  <div className="prose prose-invert prose-blue max-w-none prose-p:leading-relaxed prose-pre:bg-zinc-800 prose-pre:border prose-pre:border-zinc-700">
+                  <div className="prose-clinical">
                     {item.status !== "loading" &&
                     !/^ai is typing/i.test((item.message || "").trim()) ? (
                       <Markdown remarkPlugins={[remarkGfm]}>
@@ -224,9 +227,8 @@ export default function DiseaseChat() {
       <div className="p-4 backdrop-blur">
         <form
           onSubmit={handleSend}
-          className="flex items-end gap-2 max-w-4xl mx-auto relative group"
+          className="flex items-end gap-2 max-w-4xl mx-auto surface-card rounded-2xl p-2 focus-within:border-teal-400/50 focus-within:ring-2 focus-within:ring-teal-500/15 transition-all"
         >
-          <div className="flex-1 bg-zinc-800 border border-zinc-700 focus-within:border-[#3b82f6] focus-within:ring-1 focus-within:ring-[#3b82f6] rounded-2xl transition-all shadow-sm">
             <AutoGrowTextarea
               value={userMsg}
               onChange={(e) => setUserMsg(e.target.value)}
@@ -236,26 +238,19 @@ export default function DiseaseChat() {
                   handleSend();
                 }
               }}
-              minHeight={52}
+              minHeight={44}
               maxHeight={160}
+              maxLength={MAX_MESSAGE_LENGTH}
               placeholder="Ask anything about this condition..."
-              className="w-full bg-transparent text-white px-4 py-3.5 focus:outline-none placeholder:text-zinc-500 block"
+              className="w-full bg-transparent text-slate-100 px-3 py-2.5 text-sm focus:outline-none placeholder:text-slate-500 block"
               rows={1}
             />
-          </div>
           <button
             type="submit"
             disabled={!userMsg.trim() || sending}
-            className="flex-shrink-0 bg-[#3b82f6] hover:bg-blue-600 disabled:bg-zinc-200 disabled:text-zinc-300 text-white p-3.5 rounded-2xl transition-colors shadow-sm disabled:cursor-not-allowed"
+            className="btn-primary flex-shrink-0 p-3 rounded-xl"
           >
-            <Send
-              size={20}
-              className={
-                userMsg.trim() && !sending
-                  ? "translate-x-0.5 -translate-y-0.5"
-                  : ""
-              }
-            />
+            <Send size={18} />
           </button>
         </form>
       </div>

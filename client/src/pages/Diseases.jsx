@@ -1,29 +1,28 @@
 /**
  * Diseases.jsx
- * 
- * Diseases Dashboard Page.
- * - Displays a grid listing the user's diagnosed health conditions.
- * - Connects to Firestore query listeners (`onSnapshot`) to automatically refresh the dashboard state.
- * - Shows threat risk ratings calculated from history records (severity analysis).
- * - Provides a modal form allowing users to submit new conditions to the backend server.
+ *
+ * Conditions dashboard with proper Auth subscription, dark-mode risk badges,
+ * severity progress bars, strict validation, and res.ok error handling.
  */
 
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { auth, db } from "../lib/firebaseConfig";
+import { useAuth } from "../context/authContext";
+import { db } from "../lib/firebaseConfig";
 import { collection, onSnapshot, orderBy, query } from "firebase/firestore";
-import { Plus, ChevronRight, Activity } from "lucide-react";
+import { Plus, ChevronRight, Activity, X } from "lucide-react";
 import ConfirmModal from "../components/ConfirmModal";
 import AutoGrowTextarea from "../components/AutoGrowTextarea";
 
 export default function Diseases() {
+  const { user } = useAuth();
   const [diseases, setDiseases] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  // Modal state for adding new conditions
   const [modalVisible, setModalVisible] = useState(false);
   const [diseaseName, setDiseaseName] = useState("");
   const [diseaseDetails, setDiseaseDetails] = useState("");
+  const [formError, setFormError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [modalState, setModalState] = useState({
     isOpen: false,
@@ -36,43 +35,34 @@ export default function Diseases() {
   const closeModal = () =>
     setModalState((prev) => ({ ...prev, isOpen: false }));
 
-  /* =========================
-     FETCH DISEASES FROM FIREBASE
-  ========================= */
-
-  const fetchDiseases = () => {
-    if (!auth.currentUser) return;
-
+  useEffect(() => {
+    if (!user) return;
     setLoading(true);
 
     const q = query(
-      collection(db, "users", auth.currentUser.uid, "diseases"),
+      collection(db, "users", user.uid, "diseases"),
       orderBy("createdAt", "desc"),
     );
 
     const unsubscribe = onSnapshot(
       q,
       (snapshot) => {
-        const list = snapshot.docs.map((doc) => {
-          const data = doc.data();
-
-          return {
-            id: doc.id,
-            diseaseName: data.diseaseName,
-            details: data.details,
-            createdAt: data.createdAt,
-            history: data.history,
-          };
-        });
-
-        setDiseases(list);
+        setDiseases(
+          snapshot.docs.map((d) => ({
+            id: d.id,
+            diseaseName: d.data().diseaseName,
+            details: d.data().details,
+            createdAt: d.data().createdAt,
+            history: d.data().history || [],
+          })),
+        );
         setLoading(false);
       },
-      (error) => {
+      () => {
         setModalState({
           isOpen: true,
           title: "Error",
-          message: "Failed to load diseases",
+          message: "Failed to load conditions.",
           type: "danger",
           isAlert: true,
         });
@@ -81,240 +71,284 @@ export default function Diseases() {
     );
 
     return unsubscribe;
-  };
+  }, [user]);
 
-  useEffect(() => {
-    fetchDiseases();
-  }, []);
-
-  const sanitizeText = (text) => {
-    return text
+  const sanitizeText = (text) =>
+    text
       .replace(/[“”]/g, '"')
       .replace(/[’]/g, "'")
-      .replace(/\n/g, " ")
+      .replace(/\s+/g, " ")
       .trim();
-  };
 
-  /* =========================
-     ADD DISEASE
-  ========================= */
-  const handleAddDisease = async () => {
-    if (!diseaseName.trim() || !diseaseDetails.trim()) {
-      setModalState({
-        isOpen: true,
-        title: "Validation Error",
-        message: "Please fill all fields",
-        type: "warning",
-        isAlert: true,
-      });
-      return;
-    }
+  const handleAddDisease = async (e) => {
+    if (e) e.preventDefault();
+    setFormError("");
+
+    const cleanName = sanitizeText(diseaseName);
+    const cleanDetails = sanitizeText(diseaseDetails);
+
+    if (cleanName.length < 2)
+      return setFormError("Condition name must be at least 2 characters.");
+    if (cleanName.length > 80)
+      return setFormError("Condition name must be 80 characters or fewer.");
+    if (/^\d+$/.test(cleanName))
+      return setFormError("Condition name cannot contain only numbers.");
+    if (cleanDetails.length < 5)
+      return setFormError("Please enter at least 5 characters of details.");
+    if (cleanDetails.length > 1000)
+      return setFormError("Details must be 1000 characters or fewer.");
 
     try {
       setSubmitting(true);
-      const ipAddress = import.meta.env.VITE_SERVER_URL;
-
-      const res = await fetch(`${ipAddress}/add-disease`, {
+      const apiBase = import.meta.env.VITE_SERVER_URL;
+      const res = await fetch(`${apiBase}/add-disease`, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          userId: auth?.currentUser?.uid,
-          diseaseName: sanitizeText(diseaseName),
-          details: sanitizeText(diseaseDetails),
+          userId: user?.uid,
+          diseaseName: cleanName,
+          details: cleanDetails,
         }),
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.message || data.error || "Failed to add condition.");
+      }
 
       setModalState({
         isOpen: true,
-        title: "Success",
-        message: data.message || "Disease added successfully",
+        title: "Condition Added",
+        message: data.message || "Condition added successfully.",
         type: "success",
         isAlert: true,
       });
-
       setModalVisible(false);
       setDiseaseName("");
       setDiseaseDetails("");
-
-      // fetchDiseases automatically updates via onSnapshot
     } catch (err) {
-      setModalState({
-        isOpen: true,
-        title: "Error",
-        message: "Failed to add disease",
-        type: "danger",
-        isAlert: true,
-      });
+      setFormError(err.message || "Failed to add condition.");
     } finally {
       setSubmitting(false);
     }
   };
 
-  /* =========================
-     UI
-  ========================= */
   return (
-    <div className="flex flex-col min-h-screen p-4 md:p-6 relative">
-      {/* Header & Add Button */}
-      <div className="flex items-center justify-between mb-8">
-        <div>
-          <h1 className="text-xl md:text-2xl font-bold bg-gradient-to-r from-[#3b82f6] to-blue-600 bg-clip-text text-transparent mb-1">
-            Your Diseases
-          </h1>
-          <p className="text-zinc-300 text-sm md:text-base max-md:text-xs">
-            Track and manage your health conditions.
-          </p>
-        </div>
-        <button
-          onClick={() => setModalVisible(true)}
-          className="bg-[#3b82f6] hover:bg-[#2563eb] text-white p-3 rounded-xl shadow-[0_4px_14px_0_rgba(76,175,80,0.39)] transition-all hover:scale-105 active:scale-95 flex items-center gap-2"
-        >
-          <Plus size={20} />
-          <span className="font-medium hidden sm:inline">Add Disease</span>
-        </button>
-      </div>
-
-      {/* Loading */}
-      {loading && (
-        <div className="flex-1 flex items-center justify-center">
-          <div className="w-8 h-8 border-4 border-[#3b82f6]/30 border-t-[#3b82f6] rounded-full animate-spin"></div>
-        </div>
-      )}
-
-      {/* Empty State */}
-      {!loading && diseases.length === 0 && (
-        <div className="flex-1 flex flex-col items-center justify-center text-center max-w-sm mx-auto">
-          <div className="w-20 h-20 bg-zinc-800 border border-zinc-700 shadow-sm rounded-full flex items-center justify-center mb-6">
-            <Activity size={32} className="text-[#3b82f6]" />
+    <div className="flex flex-col min-h-full app-bg p-4 md:p-6 lg:p-10">
+      <div className="max-w-5xl w-full mx-auto animate-fade-up">
+        <div className="flex items-center justify-between gap-4 mb-8">
+          <div>
+            <h1 className="font-display text-2xl md:text-3xl font-bold text-white">
+              Tracked Conditions
+            </h1>
+            <p className="text-slate-400 text-sm mt-1">
+              Monitor severity trends, recommendations, and condition-specific guidance.
+            </p>
           </div>
-          <h3 className="text-sm md:text-xl font-semibold text-white mb-2">
-            No diseases tracked yet
-          </h3>
-          <p className="text-zinc-500 mb-6 max-md:text-xs">
-            Keep a record of your medical conditions to get better insights and
-            care recommendations.
-          </p>
           <button
-            onClick={() => setModalVisible(true)}
-            className="bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-white px-6 py-2.5 rounded-lg transition-colors font-medium shadow-sm"
+            onClick={() => {
+              setFormError("");
+              setModalVisible(true);
+            }}
+            className="btn-primary px-4 py-2.5 text-sm flex items-center gap-2 shrink-0"
           >
-            Add your first condition
+            <Plus size={18} />
+            <span className="hidden sm:inline">Add Condition</span>
           </button>
         </div>
-      )}
 
-      {/* List */}
-      {!loading && diseases.length > 0 && (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {diseases.map((item) => {
-            const threat =
-              item.history?.length > 0
-                ? item.history[item.history.length - 1].threatPercentage
-                : 0;
-            const isHighThreat = threat > 60;
-            const isWarning = threat > 30 && threat <= 60;
+        {loading && (
+          <div className="flex items-center justify-center py-24">
+            <div className="w-8 h-8 border-2 border-teal-500/20 border-t-teal-400 rounded-full animate-spin" />
+          </div>
+        )}
 
-            return (
-              <Link
-                key={item.id}
-                to={`/diseases/${item.id}`}
-                className="bg-zinc-800 border border-zinc-700 hover:border-[#3b82f6]/50 rounded-2xl md:p-5 px-5 placeholder-gray-300 py-3 transition-all hover:shadow-[0_4px_20px_rgba(76,175,80,0.1)] group flex flex-col"
-              >
-                <div className="flex items-start justify-between mb-4">
-                  <h3 className="font-semibold md:text-xl text-lg text-white group-hover:text-[#3b82f6] transition-colors line-clamp-1 pr-4">
-                    {item.diseaseName}
-                  </h3>
-                  <div
-                    className={`
-                    px-2.5 py-1 rounded-full text-xs font-bold shrink-0
-                    ${
-                      isHighThreat
-                        ? "bg-red-50 text-red-600 border border-red-200"
-                        : isWarning
-                          ? "bg-orange-50 text-orange-600 border border-orange-200"
-                          : "bg-emerald-500/10 text-emerald-500 border border-emerald-500/20"
-                    }
-                `}
-                  >
-                    {threat}% Threat
+        {!loading && diseases.length === 0 && (
+          <div className="surface-card rounded-3xl p-12 text-center max-w-md mx-auto mt-10">
+            <div className="w-16 h-16 bg-teal-500/10 border border-teal-400/20 rounded-2xl flex items-center justify-center mx-auto mb-5">
+              <Activity size={28} className="text-teal-400" />
+            </div>
+            <h3 className="font-display text-lg font-semibold text-white mb-2">
+              No conditions tracked yet
+            </h3>
+            <p className="text-slate-400 text-sm mb-6 leading-relaxed">
+              Add a condition to get personalized recommendations and track updates over time.
+            </p>
+            <button
+              onClick={() => {
+                setFormError("");
+                setModalVisible(true);
+              }}
+              className="btn-primary px-6 py-2.5 text-sm"
+            >
+              Add your first condition
+            </button>
+          </div>
+        )}
+
+        {!loading && diseases.length > 0 && (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {diseases.map((item) => {
+              const threat =
+                item.history.length > 0
+                  ? Math.max(
+                      0,
+                      Math.min(
+                        100,
+                        Number(
+                          item.history[item.history.length - 1].threatPercentage,
+                        ) || 0,
+                      ),
+                    )
+                  : 0;
+              const isHigh = threat > 60;
+              const isWarn = threat > 30 && threat <= 60;
+
+              const badgeClass = isHigh
+                ? "bg-rose-500/10 text-rose-300 border-rose-500/25"
+                : isWarn
+                  ? "bg-amber-500/10 text-amber-300 border-amber-500/25"
+                  : "bg-emerald-500/10 text-emerald-300 border-emerald-500/25";
+
+              const barClass = isHigh
+                ? "bg-rose-400"
+                : isWarn
+                  ? "bg-amber-400"
+                  : "bg-emerald-400";
+
+              return (
+                <Link
+                  key={item.id}
+                  to={`/diseases/${item.id}`}
+                  className="surface-card rounded-2xl p-5 hover:border-teal-400/35 hover:-translate-y-0.5 transition-all group flex flex-col"
+                >
+                  <div className="flex items-start justify-between gap-3 mb-3">
+                    <h3 className="font-display font-semibold text-lg text-white group-hover:text-teal-300 transition-colors line-clamp-1">
+                      {item.diseaseName}
+                    </h3>
+                    <span
+                      className={`px-2.5 py-1 rounded-full text-[11px] font-semibold border shrink-0 tabular-nums ${badgeClass}`}
+                    >
+                      {threat}% Threat
+                    </span>
                   </div>
-                </div>
 
-                <div className="mt-auto flex items-center justify-between text-zinc-500 text-sm">
-                  <span>View Details</span>
-                  <ChevronRight
-                    size={18}
-                    className="group-hover:translate-x-1 transition-transform"
-                  />
-                </div>
-              </Link>
-            );
-          })}
-        </div>
-      )}
+                  {item.details && (
+                    <p className="text-xs text-slate-400 line-clamp-2 mb-4 leading-relaxed">
+                      {item.details}
+                    </p>
+                  )}
 
-      {/* =========================
-         ADD DISEASE MODAL
-      ========================= */}
+                  <div className="mt-auto space-y-3">
+                    <div className="h-1.5 w-full rounded-full bg-white/[0.07] overflow-hidden">
+                      <div
+                        className={`h-full rounded-full transition-all duration-500 ${barClass}`}
+                        style={{ width: `${threat}%` }}
+                      />
+                    </div>
+                    <div className="flex items-center justify-between text-xs text-slate-400 group-hover:text-slate-200 transition-colors">
+                      <span>View details &amp; chart</span>
+                      <ChevronRight
+                        size={15}
+                        className="group-hover:translate-x-0.5 transition-transform"
+                      />
+                    </div>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      {/* Add Condition Modal */}
       {modalVisible && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-900/60 backdrop-blur-sm">
-          <div
-            className="bg-zinc-800 border border-zinc-700 w-full max-w-md rounded-2xl p-6 shadow-2xl relative"
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm"
+          onClick={() => !submitting && setModalVisible(false)}
+        >
+          <form
+            onSubmit={handleAddDisease}
+            noValidate
+            className="surface-card bg-[#111827]/95 w-full max-w-md rounded-2xl p-6 shadow-2xl relative animate-fade-up"
             onClick={(e) => e.stopPropagation()}
           >
-            <h2 className="text-2xl font-bold text-white mb-6">
-              Add Condition
-            </h2>
+            <div className="flex items-center justify-between mb-5">
+              <h2 className="font-display text-xl font-bold text-white">
+                Add Condition
+              </h2>
+              <button
+                type="button"
+                onClick={() => setModalVisible(false)}
+                className="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-white/[0.06]"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            {formError && (
+              <div
+                role="alert"
+                className="bg-rose-500/10 border border-rose-500/25 text-rose-300 rounded-xl px-4 py-2.5 mb-4 text-xs"
+              >
+                {formError}
+              </div>
+            )}
 
             <div className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-zinc-300 mb-1.5">
+              <div className="space-y-1.5">
+                <label className="block text-xs font-medium text-slate-300 ml-1">
                   Condition Name
                 </label>
                 <input
                   type="text"
+                  maxLength={80}
                   placeholder="e.g. Type 2 Diabetes"
                   value={diseaseName}
                   onChange={(e) => setDiseaseName(e.target.value)}
-                  className="w-full bg-zinc-800 border max-md:text-sm border-zinc-700 rounded-xl px-4 py-3 text-white focus:outline-none max-md:placeholder:text-xs focus:border-[#3b82f6] focus:ring-1 focus:ring-[#3b82f6] transition-colors"
+                  className="field-input"
                 />
               </div>
 
-              <div>
-                <label className="block text-sm font-medium text-zinc-300 mb-1.5">
-                  Details & Notes
-                </label>
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between ml-1">
+                  <label className="block text-xs font-medium text-slate-300">
+                    Details &amp; Notes
+                  </label>
+                  <span className="text-[11px] text-slate-500 tabular-nums">
+                    {diseaseDetails.length}/1000
+                  </span>
+                </div>
                 <AutoGrowTextarea
-                  placeholder="Diagnosed in 2020, currently taking..."
+                  placeholder="When diagnosed, current symptoms, medications..."
                   value={diseaseDetails}
                   onChange={(e) => setDiseaseDetails(e.target.value)}
                   minHeight={108}
                   maxHeight={220}
+                  maxLength={1000}
                   rows={4}
-                  className="w-full bg-zinc-800 border max-md:text-sm border-zinc-700 rounded-xl px-4 py-3 text-white focus:outline-none max-md:placeholder:text-xs focus:border-[#3b82f6] focus:ring-1 focus:ring-[#3b82f6] transition-colors"
+                  className="field-input"
                 />
               </div>
             </div>
 
-            <div className="flex justify-end gap-3 mt-8">
+            <div className="flex justify-end gap-2.5 mt-6">
               <button
+                type="button"
                 onClick={() => setModalVisible(false)}
-                className="px-5 py-2.5 rounded-xl text-zinc-300 hover:text-white hover:bg-zinc-700 transition-colors font-medium"
+                disabled={submitting}
+                className="px-4 py-2.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] text-slate-300 text-sm font-medium border border-white/10"
               >
                 Cancel
               </button>
               <button
-                onClick={handleAddDisease}
+                type="submit"
                 disabled={submitting}
-                className="bg-[#3b82f6] hover:bg-[#2563eb] disabled:bg-[#3b82f6]/50 text-white px-6 py-2.5 rounded-xl transition-colors font-medium shadow-[0_4px_14px_0_rgba(76,175,80,0.39)]"
+                className="btn-primary px-5 py-2.5 text-sm"
               >
                 {submitting ? "Adding..." : "Add Condition"}
               </button>
             </div>
-          </div>
+          </form>
         </div>
       )}
 

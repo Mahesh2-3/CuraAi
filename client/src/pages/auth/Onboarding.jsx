@@ -1,23 +1,28 @@
 /**
  * Onboarding.jsx
- * 
- * User Onboarding Wizard.
- * - Guides new users through profile configuration steps (demographics, weights/heights, medical history).
- * - Submits final records to backend servers to build initial database structures.
+ *
+ * Health profile onboarding wizard with strict input validation and AuthShell layout.
  */
 
-import React, { useState } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/authContext";
 import { db } from "../../lib/firebaseConfig";
-import { doc, updateDoc } from "firebase/firestore";
-import { Activity, Droplet, AlertCircle, Phone } from "lucide-react";
+import { doc, setDoc } from "firebase/firestore";
+import { Activity, Droplet, AlertCircle, ArrowRight } from "lucide-react";
+import AuthShell from "../../components/AuthShell";
+
+const isOnlyNumbers = (str) => {
+  const processed = str.replace(/,/g, "").trim();
+  return processed.length > 0 && /^\d+$/.test(processed);
+};
 
 export default function Onboarding() {
   const { user, refreshProfile } = useAuth();
   const navigate = useNavigate();
 
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
   const [formData, setFormData] = useState({
     height: "",
     weight: "",
@@ -30,196 +35,217 @@ export default function Onboarding() {
     setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
   };
 
+  const validate = () => {
+    if (formData.height !== "") {
+      const h = Number(formData.height);
+      if (Number.isNaN(h) || h < 30 || h > 300) {
+        return setError("Height must be between 30 and 300 cm."), false;
+      }
+    }
+    if (formData.weight !== "") {
+      const w = Number(formData.weight);
+      if (Number.isNaN(w) || w < 1 || w > 500) {
+        return setError("Weight must be between 1 and 500 kg."), false;
+      }
+    }
+    if (formData.chronic && isOnlyNumbers(formData.chronic)) {
+      return setError("Chronic conditions cannot contain only numbers."), false;
+    }
+    if (formData.allergies && isOnlyNumbers(formData.allergies)) {
+      return setError("Allergies cannot contain only numbers."), false;
+    }
+    return true;
+  };
+
   const handleComplete = async (e) => {
     e.preventDefault();
     if (!user) return navigate("/");
+    setError("");
+    if (!validate()) return;
 
     setLoading(true);
     try {
       const ref = doc(db, "users", user.uid);
+      const toList = (val) =>
+        val
+          ? val
+              .split(",")
+              .map((s) => s.trim())
+              .filter(Boolean)
+          : [];
 
-      const chronicArray = formData.chronic
-        ? formData.chronic
-            .split(",")
-            .map((s) => s.trim())
-            .filter(Boolean)
-        : [];
-      const allergiesArray = formData.allergies
-        ? formData.allergies
-            .split(",")
-            .map((s) => s.trim())
-            .filter(Boolean)
-        : [];
-
-      await updateDoc(ref, {
-        height: formData.height,
-        weight: formData.weight,
-        bloodGroup: formData.bloodGroup,
-        chronic: chronicArray,
-        allergies: allergiesArray,
-        updatedAt: new Date().toISOString(),
-      });
+      await setDoc(
+        ref,
+        {
+          height: formData.height,
+          weight: formData.weight,
+          bloodGroup: formData.bloodGroup,
+          chronic: toList(formData.chronic),
+          allergies: toList(formData.allergies),
+          updatedAt: new Date().toISOString(),
+        },
+        { merge: true },
+      );
 
       await refreshProfile();
       navigate("/");
-    } catch (error) {
+    } catch (err) {
+      setError(err.message || "Failed to save your health profile.");
     } finally {
       setLoading(false);
     }
   };
 
-  const skipOnboarding = () => {
-    navigate("/");
-  };
-
   return (
-    <div className="flex min-h-screen w-full items-center justify-center bg-zinc-900 px-4 py-12">
-      <div className="w-full max-w-lg bg-zinc-800 border border-zinc-700 rounded-2xl shadow-sm p-8">
-        <div className="mb-8 text-center">
-          <h1 className="text-3xl font-bold bg-gradient-to-r from-[#3b82f6] to-blue-600 bg-clip-text text-transparent mb-2">
-            Almost There!
-          </h1>
-          <p className="text-zinc-300">
-            Tell CuraAi about your health profile so we can provide better
-            insights.
-          </p>
+    <AuthShell
+      title="Complete your health profile"
+      subtitle="Optional details that help CuraAi give safer, more relevant answers."
+    >
+      {error && (
+        <div
+          role="alert"
+          className="bg-rose-500/10 border border-rose-500/25 text-rose-300 rounded-xl px-4 py-3 mb-5 text-sm"
+        >
+          {error}
+        </div>
+      )}
+
+      <form onSubmit={handleComplete} noValidate className="space-y-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="space-y-1.5">
+            <label className="text-xs font-medium text-slate-300 ml-1">
+              Height (cm)
+            </label>
+            <div className="relative">
+              <Activity
+                className="absolute left-3.5 top-3.5 text-slate-500"
+                size={17}
+              />
+              <input
+                type="number"
+                name="height"
+                min={30}
+                max={300}
+                step="any"
+                placeholder="e.g. 175"
+                value={formData.height}
+                onChange={handleChange}
+                className="field-input pl-10"
+              />
+            </div>
+          </div>
+
+          <div className="space-y-1.5">
+            <label className="text-xs font-medium text-slate-300 ml-1">
+              Weight (kg)
+            </label>
+            <div className="relative">
+              <Activity
+                className="absolute left-3.5 top-3.5 text-slate-500"
+                size={17}
+              />
+              <input
+                type="number"
+                name="weight"
+                min={1}
+                max={500}
+                step="any"
+                placeholder="e.g. 70"
+                value={formData.weight}
+                onChange={handleChange}
+                className="field-input pl-10"
+              />
+            </div>
+          </div>
         </div>
 
-        <form onSubmit={handleComplete} className="space-y-4">
-          <div className="grid grid-cols-2 gap-4">
-            {/* Height */}
-            <div className="relative">
-              <label className="block text-xs font-medium text-zinc-300 mb-1">
-                Height (cm)
-              </label>
-              <div className="relative">
-                <input
-                  type="number"
-                  name="height"
-                  placeholder="e.g. 175"
-                  value={formData.height}
-                  onChange={handleChange}
-                  className="w-full bg-zinc-800 border border-zinc-700 rounded-xl px-4 py-3 pl-11 text-white placeholder:text-zinc-500 focus:outline-none focus:border-[#3b82f6] focus:ring-1 focus:ring-[#3b82f6] transition-colors"
-                />
-                <Activity
-                  className="absolute left-4 top-3.5 text-zinc-300"
-                  size={18}
-                />
-              </div>
-            </div>
-
-            {/* Weight */}
-            <div className="relative">
-              <label className="block text-xs font-medium text-zinc-300 mb-1">
-                Weight (kg)
-              </label>
-              <div className="relative">
-                <input
-                  type="number"
-                  name="weight"
-                  placeholder="e.g. 70"
-                  value={formData.weight}
-                  onChange={handleChange}
-                  className="w-full bg-zinc-800 border border-zinc-700 rounded-xl px-4 py-3 pl-11 text-white placeholder:text-zinc-500 focus:outline-none focus:border-[#3b82f6] focus:ring-1 focus:ring-[#3b82f6] transition-colors"
-                />
-                <Activity
-                  className="absolute left-4 top-3.5 text-zinc-300"
-                  size={18}
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* Blood Group */}
+        <div className="space-y-1.5">
+          <label className="text-xs font-medium text-slate-300 ml-1">
+            Blood Group
+          </label>
           <div className="relative">
-            <label className="block text-xs font-medium text-zinc-300 mb-1">
-              Blood Group
-            </label>
-            <div className="relative">
-              <select
-                name="bloodGroup"
-                value={formData.bloodGroup}
-                onChange={handleChange}
-                className="w-full bg-zinc-800 border border-zinc-700 rounded-xl px-4 py-3 pl-11 text-white focus:outline-none focus:border-[#3b82f6] focus:ring-1 focus:ring-[#3b82f6] transition-colors appearance-none"
-              >
-                <option value="" disabled className="text-zinc-500">
-                  Select Blood Group
+            <Droplet
+              className="absolute left-3.5 top-3.5 text-slate-500"
+              size={17}
+            />
+            <select
+              name="bloodGroup"
+              value={formData.bloodGroup}
+              onChange={handleChange}
+              className="field-input pl-10 appearance-none"
+            >
+              <option value="">Select Blood Group</option>
+              {["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"].map((bg) => (
+                <option key={bg} value={bg}>
+                  {bg}
                 </option>
-                {["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"].map(
-                  (bg) => (
-                    <option key={bg} value={bg}>
-                      {bg}
-                    </option>
-                  ),
-                )}
-              </select>
-              <Droplet
-                className="absolute left-4 top-3.5 text-zinc-300"
-                size={18}
-              />
-            </div>
+              ))}
+            </select>
           </div>
+        </div>
 
-          {/* Chronic Conditions */}
+        <div className="space-y-1.5">
+          <label className="text-xs font-medium text-slate-300 ml-1">
+            Chronic Conditions (comma separated)
+          </label>
           <div className="relative">
-            <label className="block text-xs font-medium text-zinc-300 mb-1">
-              Chronic Conditions (comma separated)
-            </label>
-            <div className="relative">
-              <input
-                type="text"
-                name="chronic"
-                placeholder="e.g. Asthma, Diabetes"
-                value={formData.chronic}
-                onChange={handleChange}
-                className="w-full bg-zinc-800 border border-zinc-700 rounded-xl px-4 py-3 pl-11 text-white placeholder:text-zinc-500 focus:outline-none focus:border-[#3b82f6] focus:ring-1 focus:ring-[#3b82f6] transition-colors"
-              />
-              <AlertCircle
-                className="absolute left-4 top-3.5 text-zinc-300"
-                size={18}
-              />
-            </div>
+            <AlertCircle
+              className="absolute left-3.5 top-3.5 text-slate-500"
+              size={17}
+            />
+            <input
+              type="text"
+              name="chronic"
+              maxLength={300}
+              placeholder="e.g. Asthma, Diabetes"
+              value={formData.chronic}
+              onChange={handleChange}
+              className="field-input pl-10"
+            />
           </div>
+        </div>
 
-          {/* Allergies */}
+        <div className="space-y-1.5">
+          <label className="text-xs font-medium text-slate-300 ml-1">
+            Allergies (comma separated)
+          </label>
           <div className="relative">
-            <label className="block text-xs font-medium text-zinc-300 mb-1">
-              Allergies (comma separated)
-            </label>
-            <div className="relative">
-              <input
-                type="text"
-                name="allergies"
-                placeholder="e.g. Peanuts, Penicillin"
-                value={formData.allergies}
-                onChange={handleChange}
-                className="w-full bg-zinc-800 border border-zinc-700 rounded-xl px-4 py-3 pl-11 text-white placeholder:text-zinc-500 focus:outline-none focus:border-[#3b82f6] focus:ring-1 focus:ring-[#3b82f6] transition-colors"
-              />
-              <AlertCircle
-                className="absolute left-4 top-3.5 text-zinc-300"
-                size={18}
-              />
-            </div>
+            <AlertCircle
+              className="absolute left-3.5 top-3.5 text-slate-500"
+              size={17}
+            />
+            <input
+              type="text"
+              name="allergies"
+              maxLength={300}
+              placeholder="e.g. Peanuts, Penicillin"
+              value={formData.allergies}
+              onChange={handleChange}
+              className="field-input pl-10"
+            />
           </div>
+        </div>
 
+        <div className="pt-2 space-y-2.5">
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-[#3b82f6] hover:bg-[#2563eb] text-white font-medium py-3 rounded-xl transition-colors shadow-[0_4px_14px_0_rgba(76,175,80,0.39)] disabled:opacity-50 disabled:cursor-not-allowed mt-6"
+            className="btn-primary w-full py-3.5 text-sm flex items-center justify-center gap-2"
           >
             {loading ? "Saving..." : "Complete Setup"}
+            {!loading && <ArrowRight size={16} />}
           </button>
 
           <button
             type="button"
-            onClick={skipOnboarding}
+            onClick={() => navigate("/")}
             disabled={loading}
-            className="w-full bg-transparent border border-zinc-700 hover:bg-zinc-700 text-white font-medium py-3 rounded-xl transition-colors mt-3"
+            className="w-full py-3 rounded-xl text-sm font-medium text-slate-300 hover:text-white bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.06] transition-colors"
           >
             Skip for now
           </button>
-        </form>
-      </div>
-    </div>
+        </div>
+      </form>
+    </AuthShell>
   );
 }

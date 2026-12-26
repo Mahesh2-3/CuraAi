@@ -1,45 +1,96 @@
-/*
- * index.css
- * 
- * Global stylesheet of the CuraWeb application.
- * Imports Tailwind CSS layers (base, components, utilities) and configures
- * custom scrollbar styles for dark theme context across Chrome, Safari, and Firefox.
- */
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+@layer base {
+  html,
+  body {
+    background-color: #0b0f17;
+    color: #f1f5f9;
+    font-family: "Inter", system-ui, -apple-system, sans-serif;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+    letter-spacing: -0.02em;
+  }
+}
+
+/* Subtle atmospheric clinical background */
+.app-bg {
+  background-color: #0b0f17;
+  background-image:
+    radial-gradient(at 15% 0%, rgba(20, 184, 166, 0.08) 0px, transparent 50%),
+    radial-gradient(at 85% 100%, rgba(56, 189, 248, 0.06) 0px, transparent 50%);
+}
+
+/* Glass card surface */
+.surface-card {
+  background-color: rgba(17, 24, 39, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  backdrop-filter: blur(12px);
+}
+
+/* Consistent clinical input styling */
+.field-input {
+  @apply w-full bg-[#0D1320] border border-white/10 rounded-xl px-4 py-3 text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-teal-400/70 focus:ring-2 focus:ring-teal-500/20 transition-all text-sm;
+}
+
+.btn-primary {
+  @apply bg-gradient-to-r from-teal-500 to-cyan-500 hover:from-teal-400 hover:to-cyan-400 text-slate-950 font-semibold rounded-xl transition-all shadow-[0_8px_24px_-8px_rgba(20,184,166,0.55)] disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none;
+}
+
 /* Custom Scrollbar for Dark Theme */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 6px;
+  height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #18181b; /* zinc-900 */
+  background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #3f3f46; /* zinc-700 */
-  border-radius: 4px;
+  background: rgba(148, 163, 184, 0.22);
+  border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #52525b; /* zinc-600 */
+  background: rgba(148, 163, 184, 0.38);
 }
 
-/* For Firefox */
 * {
   scrollbar-width: thin;
-  scrollbar-color: #3f3f46 #18181b;
+  scrollbar-color: rgba(148, 163, 184, 0.22) transparent;
 }
 
-/* Hide scrollbar for specific elements */
 .hide-scrollbar::-webkit-scrollbar {
   display: none;
 }
 .hide-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
+}
+
+/* Typography refinement for rendered markdown */
+.prose-clinical {
+  @apply prose prose-invert max-w-none prose-p:leading-relaxed prose-p:text-slate-200 prose-headings:text-white prose-headings:font-semibold prose-strong:text-white prose-a:text-teal-400 prose-li:text-slate-200 prose-pre:bg-[#0D1320] prose-pre:border prose-pre:border-white/10 prose-code:text-teal-300 prose-hr:border-white/10;
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-up {
+  animation: fade-up 0.28s ease-out both;
 }

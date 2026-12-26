@@ -103,24 +103,24 @@ export default function GetSummary() {
   };
 
   return (
-    <div className="flex flex-col h-full bg-zinc-900 p-6">
+    <div className="flex flex-col h-full app-bg p-4 md:p-6 lg:p-10">
       {/* Header */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 mb-8">
+      <div className="max-w-5xl w-full mx-auto flex flex-col lg:flex-row lg:items-center justify-between gap-5 mb-8">
         <div>
           <div className="flex items-center gap-3 mb-1">
-            <div className="w-10 h-10 bg-[#3b82f6]/10 rounded-xl flex items-center justify-center">
-              <FileText className="text-[#3b82f6]" size={24} />
+            <div className="w-10 h-10 bg-teal-500/10 border border-teal-400/20 rounded-xl flex items-center justify-center">
+              <FileText className="text-teal-400" size={20} />
             </div>
-            <h1 className="text-3xl font-bold bg-gradient-to-r from-[#3b82f6] to-blue-600 bg-clip-text text-transparent">
+            <h1 className="font-display text-2xl md:text-3xl font-bold text-white">
               Health Summary
             </h1>
           </div>
-          <p className="text-zinc-300 mt-2 max-md:text-xs">
-            AI-generated summary of your recent conditions.
+          <p className="text-slate-400 text-sm mt-1">
+            AI-generated overview of your recent reports and tracked conditions.
           </p>
         </div>
 
-        <div className="flex items-center justify-center gap-4 bg-zinc-800 border border-zinc-700 p-1.5 rounded-full shadow-sm">
+        <div className="flex items-center justify-center gap-2 surface-card p-1.5 rounded-full">
           <div className="flex gap-1">
             {TABS.map((tab) => {
               const isActive = activeTab === tab.value;
@@ -128,10 +128,10 @@ export default function GetSummary() {
                 <button
                   key={tab.value}
                   onClick={() => setActiveTab(tab.value)}
-                  className={`md:px-6 px-4 py-2 rounded-full text-sm font-semibold transition-all shadow-sm ${
+                  className={`md:px-5 px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all ${
                     isActive
-                      ? "bg-[#3b82f6] text-white shadow-[#3b82f6]/20"
-                      : "text-zinc-300 hover:text-white hover:bg-zinc-700"
+                      ? "bg-teal-500 text-slate-950 shadow-sm"
+                      : "text-slate-400 hover:text-white hover:bg-white/[0.06]"
                   }`}
                 >
                   {tab.label}
@@ -141,28 +141,28 @@ export default function GetSummary() {
           </div>
           <button
             onClick={handleRefresh}
-            className="p-2.5 hover:bg-zinc-700 rounded-full text-zinc-300 hover:text-[#3b82f6] transition-colors"
+            className="p-2 hover:bg-white/[0.08] rounded-full text-slate-300 hover:text-teal-400 transition-colors"
             title="Regenerate Summary"
           >
             <RefreshCw
-              size={20}
-              className={isRotating ? "animate-spin text-[#3b82f6]" : ""}
+              size={17}
+              className={isRotating ? "animate-spin text-teal-400" : ""}
             />
           </button>
         </div>
       </div>
 
       {/* Content Area */}
-      <div className="flex-1 max-w-5xl w-full mx-auto md:p-6 sm:p-8 overflow-y-auto shadow-sm">
+      <div className="flex-1 max-w-5xl w-full mx-auto surface-card rounded-2xl p-6 sm:p-8 overflow-y-auto">
         {loading && !markdown ? (
-          <div className="flex flex-col items-center justify-center h-full">
-            <div className="w-12 h-12 border-4 border-[#3b82f6]/30 border-t-[#3b82f6] rounded-full animate-spin mb-4"></div>
-            <p className="text-zinc-500 font-medium animate-pulse">
+          <div className="flex flex-col items-center justify-center h-full py-20">
+            <div className="w-10 h-10 border-2 border-teal-500/20 border-t-teal-400 rounded-full animate-spin mb-4" />
+            <p className="text-slate-400 text-sm animate-pulse">
               Analyzing your health history...
             </p>
           </div>
         ) : (
-          <div className="prose prose-invert prose-blue max-w-none prose-p:leading-relaxed prose-pre:bg-zinc-800 prose-pre:border prose-pre:border-zinc-700">
+          <div className="prose-clinical">
             <Markdown remarkPlugins={[remarkGfm]}>
               {markdown
                 ? normalizeMarkdown(markdown)

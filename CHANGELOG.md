@@ -29,3 +29,9 @@
 - Added a Markdown cleanup step in `python-server/diseases/disease_analysis.py` before returning JSON replies.
 - Added `.env.example` template files in `client/`, `server/`, and `python-server/` with placeholder values only. No real secrets were included.
 - Rewrote `README.md` in the root folder, `client/`, `server/`, and `python-server/` with badges, architecture diagram, setup steps, endpoint tables, and blank screenshot placeholders.
+- Fixed Report a Problem page to use `VITE_SERVER_URL` instead of missing `VITE_BACKEND_URL`. Replaced the browser alert with inline error messages and fixed the submitted typo.
+- Reduced login, signup, and password reset latency by forcing IPv4 DNS order in `server/app.js`, pooling SMTP and sending OTP emails asynchronously, and running parallel Firebase requests in `authContext.tsx` and `Signup.jsx`.
+- Switched OTP generation to `crypto.randomInt` and escaped HTML inside report emails.
+- Improved profile image upload in `uploadCloudinary.js` and `EditProfile.jsx` with file type/size checks (max 5 MB), timeout, retry on network errors, clear error messages, and merge-safe Firestore writes.
+- Added strict input validation across login, signup, forgot password, onboarding, profile editing, diseases, chat, and report forms as well as backend auth and report routes.
+- Redesigned the UI with a cohesive slate-and-teal clinical theme, Plus Jakarta Sans & Inter fonts, split-panel auth layout (`AuthShell.jsx`), starter chat prompts, severity progress bars on disease cards, and dark-mode error states. Fixed the white divider bug in `Settings.jsx` and removed `alert()` in Delete Account.

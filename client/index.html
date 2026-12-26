@@ -1,30 +1,33 @@
 <!--
   index.html
-  
-  This is the main entry HTML document for the CuraWeb frontend application.
-  It configures preconnect domains for Firebase and Cloudinary, defines metadata,
-  sets the browser tab icon, embeds the application title, and targets the root React mounting point.
+
+  Main entry HTML document for the CuraAi web application.
 -->
 <!doctype html>
-<html lang="en">
+<html lang="en" class="dark">
 
 <head>
   <meta charset="UTF-8" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
   <link rel="preconnect" href="https://res.cloudinary.com" />
   <link rel="preconnect" href="https://firebasestorage.googleapis.com" />
   <link rel="icon" type="image/png" href="/images/logo.png" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="CuraAi - Your AI-powered healthcare assistant" />
+  <meta name="description" content="CuraAi - Your personalized AI healthcare companion" />
   <meta name="keywords" content="CuraAi, AI, healthcare, assistant" />
   <meta name="author" content="CuraAi" />
-  <meta name="theme-color" content="#000000" />
+  <meta name="theme-color" content="#0B0F17" />
   <meta name="google-site-verification" content="MV_yKUL8AUGYW500wF3fQ_k0cyS2Xhd4G7AYuHwFAwM" />
-  <title>CuraAi</title>
+  <title>CuraAi — Personalized Healthcare Assistant</title>
   <link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml" />
-
 </head>
 
-<body>
+<body class="bg-[#0B0F17] text-slate-100 antialiased selection:bg-teal-500/30 selection:text-teal-200">
   <div id="root"></div>
   <script type="module" src="/src/main.jsx"></script>
 </body>

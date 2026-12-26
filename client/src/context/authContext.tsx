@@ -121,8 +121,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     useEffect(() => {
         const unsubscribe = listenToAuthChanges(async (u: User | null) => {
             setUser(u);
-            await fetchProfile(u);
-            await fetchSettings(u);
+            await Promise.all([fetchProfile(u), fetchSettings(u)]);
 
             setLoading(false);
         });

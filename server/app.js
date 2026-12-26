@@ -7,6 +7,9 @@
  * - Serves as main entry point for the REST API.
  */
 
+const dns = require("dns");
+dns.setDefaultResultOrder("ipv4first");
+
 const express = require("express");
 const cors = require("cors");
 const dotenv = require("dotenv");
