@@ -106,7 +106,7 @@ Create a clear health summary.
 
     try:
         response = client.chat.completions.create(
-            model="llama-3.3-70b-versatile",
+            model=os.environ.get("GROQ_MODEL", "openai/gpt-oss-120b"),
             messages=messages,
             temperature=0.2,
         )

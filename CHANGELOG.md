@@ -17,3 +17,4 @@
 - Added a temporary debug logger in `server/debugLogger.js` and enabled it in `server/app.js`. It logs every incoming Express request and every outgoing Axios request.
 - Added a temporary debug logger in `python-server/components/debug_logger.py`. It logs every incoming Flask request and every outgoing AI API request.
 - All three debug loggers hide sensitive fields like passwords, OTPs, and API keys.
+- Replaced unavailable Groq model `llama-3.3-70b-versatile` with `openai/gpt-oss-120b` in all five `python-server` files. It can also be changed using the `GROQ_MODEL` env variable.
