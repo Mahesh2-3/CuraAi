@@ -10,7 +10,7 @@
 ![Nodemailer](https://img.shields.io/badge/Nodemailer-8.0-22B573)
 ![Axios](https://img.shields.io/badge/Axios-1.13-5A29E4?logo=axios&logoColor=white)
 
-[What It Does](#-what-it-does) • [Screenshots](#-screenshots) • [API Endpoints](#-api-endpoints) • [Setup](#-local-setup) • [Env Vars](#-environment-variables) • [Main README](../README.md)
+[What It Does](#-what-it-does) • [API Endpoints](#-api-endpoints) • [Setup](#-local-setup) • [Env Vars](#-environment-variables) • [Main README](../README.md)
 
 </div>
 
@@ -27,16 +27,6 @@ The `server/` service sits securely between `client/` and `python-server/`:
 - **History Management & Default Settings**: Initializes default user settings, deletes single conversations (batch), and recursively deletes all user conversations.
 - **Problem Reporting**: Saves bug reports to Firestore and emails both the admin and submitting user.
 - **Security Middleware**: Enforces CORS allowlist (`localhost`, `127.0.0.1`, `FRONTEND_URL`, `FRONTEND_URL_ALT`, `PYTHON_URL`) and `express-rate-limit` (`100` requests / `15` minutes per IP).
-
----
-
-## 📸 Screenshots
-
-> Replace the placeholder comments below with screenshots of your server terminal logs, Postman/Thunder Client tests, or Firestore collections.
-
-| Server Terminal / Debug Logs | API Test (Postman / curl) |
-| :---: | :---: |
-| <!-- ![Server Logs](../docs/screenshots/server-logs.png) --> *Add screenshot here* | <!-- ![API Test](../docs/screenshots/server-api.png) --> *Add screenshot here* |
 
 ---
 
@@ -61,7 +51,6 @@ server/
 │   └── report.js                   # Problem report Firestore save + emails
 ├── app.js                          # Express entrypoint, CORS, rate limit & route mounting
 ├── firebase.js                     # Firebase Admin SDK initialization (via env vars)
-├── debugLogger.js                  # Temporary Express & Axios debug logger (redacts secrets)
 ├── package.json
 └── .env.example
 ```

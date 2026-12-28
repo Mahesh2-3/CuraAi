@@ -10,7 +10,7 @@
 ![OpenAI SDK](https://img.shields.io/badge/OpenAI_SDK-1.63.1-412991?logo=openai&logoColor=white)
 ![Groq](https://img.shields.io/badge/Groq-openai%2Fgpt--oss--120b-F55036)
 
-[What It Does](#-what-it-does) • [Screenshots](#-screenshots) • [API Endpoints](#-api-endpoints) • [Setup](#-local-setup) • [Env Vars](#-environment-variables) • [Main README](../README.md)
+[What It Does](#-what-it-does) • [API Endpoints](#-api-endpoints) • [Setup](#-local-setup) • [Env Vars](#-environment-variables) • [Main README](../README.md)
 
 </div>
 
@@ -30,24 +30,13 @@ Default model: **`openai/gpt-oss-120b`** (configurable via `GROQ_MODEL` environm
 
 ---
 
-## 📸 Screenshots
-
-> Replace the placeholder comments below with screenshots of your Waitress terminal logs, health check, or AI response tests.
-
-| Waitress Server / Debug Logs | Sample `/get-summary` or `/chat` Output |
-| :---: | :---: |
-| <!-- ![Python Server Logs](../docs/screenshots/python-logs.png) --> *Add screenshot here* | <!-- ![AI Output](../docs/screenshots/python-output.png) --> *Add screenshot here* |
-
----
-
 ## 📂 Folder Structure
 
 ```text
 python-server/
 ├── components/
 │   ├── baseSystemPrompt.py         # Injects basicInfo & aiBehavior into prompt template
-│   ├── loadBasePrompt.py           # Loads prompts/prompt.txt safely via pathlib
-│   └── debug_logger.py             # Temporary Flask & httpx request/response logger (redacts secrets)
+│   └── loadBasePrompt.py           # Loads prompts/prompt.txt safely via pathlib
 ├── diseases/
 │   ├── disease_analysis.py         # Blueprint: /disease/disease_analysis
 │   └── recommendations.py          # Blueprint: /disease/recommendations

@@ -39,3 +39,11 @@
 - Stopped swallowing errors silently in `ai-response.js`, `getdeaultData.js`, `analysis.js`, `get-summary.js`, `addDisease.js`, and `disease/chat.js`. They now log the exact failure reason and return HTTP 500 when something breaks.
 - Ran message queries in parallel inside `ai-response.js` and trimmed trailing slashes on `PYTHON_URL`.
 - Hardened `server/firebase.js` to strip accidental outer quotes, normalize escaped newlines, and log non-secret `projectId` and `clientEmail` on startup to diagnose Vercel auth errors.
+
+## 2026-12-28 | Conversation ID: `1cab58d7-decf-4a1f-9192-5eaadfe9f8f0`
+
+- Removed temporary debug loggers from `client/`, `server/`, and `python-server/`.
+- Removed temporary diagnostic logs and raw payload dump from `server/components/ai-response.js`, `server/components/get-summary.js`, and `server/firebase.js`.
+- Added `*.log` and `CHANGELOG.md` to `.gitignore`.
+- Updated folder trees in all four `README.md` files to match the cleaned codebase.
+- Embedded the 6 captured screenshots from `docs/screenshots/` into `README.md` and `client/README.md` with accurate captions, and removed empty screenshot placeholders from `server/README.md` and `python-server/README.md`.

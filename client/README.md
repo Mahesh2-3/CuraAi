@@ -32,15 +32,17 @@ The `client/` app is the user-facing web interface of CuraAi. It handles:
 
 ## 📸 Screenshots
 
-> Replace the placeholder comments below with your screenshot files (for example inside `client/docs/screenshots/` or `../docs/screenshots/`).
-
-| Login / Signup (18+ Check) | General AI Chat |
+| Sign In | General AI Chat |
 | :---: | :---: |
-| <!-- ![Signup](../docs/screenshots/signup.png) --> *Add screenshot here* | <!-- ![Chat](../docs/screenshots/chat.png) --> *Add screenshot here* |
+| ![Sign In](../docs/screenshots/signup.png) | ![General AI Chat](../docs/screenshots/chat.png) |
 
-| Disease Detail Chart | Care Nearby |
+| Health Summary | Tracked Conditions |
 | :---: | :---: |
-| <!-- ![Disease Detail](../docs/screenshots/disease-detail.png) --> *Add screenshot here* | <!-- ![Care Nearby](../docs/screenshots/care-nearby.png) --> *Add screenshot here* |
+| ![Health Summary](../docs/screenshots/summary.png) | ![Tracked Conditions](../docs/screenshots/disease-detail.png) |
+
+| Disease-Specific AI Chat | Settings |
+| :---: | :---: |
+| ![Disease-Specific AI Chat](../docs/screenshots/disease-chat.png) | ![Settings](../docs/screenshots/settings.png) |
 
 ---
 
@@ -90,8 +92,7 @@ client/
 │   │   └── Settings.jsx
 │   └── utils/
 │       ├── normalizeMarkdown.js   # Cleans escaped newlines/quotes/fences for Markdown rendering
-│       ├── uploadCloudinary.js    # Profile image upload helper
-│       └── debugLogger.js         # Temporary outgoing fetch debug logger (redacts secrets)
+│       └── uploadCloudinary.js    # Profile image upload helper
 ├── .env.example
 ├── eslint.config.js
 ├── tailwind.config.js
