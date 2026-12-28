@@ -12,7 +12,6 @@ from flask_cors import CORS
 import os, time, random, json
 from components.baseSystemPrompt import build_system_prompt
 from components.loadBasePrompt import load_base_prompt
-from components.debug_logger import install_flask_debug_logger, create_logged_httpx_client
 
 from dotenv import load_dotenv
 load_dotenv()
@@ -23,8 +22,6 @@ from diseases.disease_analysis import disease_analysis_bp
 from get_summary import summary_bp
 
 app = Flask(__name__)
-# TEMPORARY: Remove when done debugging
-install_flask_debug_logger(app)
 app.register_blueprint(analysis_bp)
 app.register_blueprint(summary_bp)
 app.register_blueprint(
@@ -67,8 +64,7 @@ os.makedirs("./uploads", exist_ok=True)
 
 client = OpenAI(
     api_key=os.environ.get("GROQ_API_KEY"),
-    base_url="https://api.groq.com/openai/v1",
-    http_client=create_logged_httpx_client()  # TEMPORARY: Remove when done debugging
+    base_url="https://api.groq.com/openai/v1"
 )
 
 

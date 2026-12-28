@@ -91,8 +91,6 @@ async function processSummary(userId, param) {
     diseases: diseases || [],
   };
 
-  console.dir(payload, { depth: null });
-
   const response = await axios.post(
     `${process.env.PYTHON_URL}/get-summary`,
     payload,

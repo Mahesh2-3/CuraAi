@@ -63,10 +63,6 @@ async function processAiResponse(userId, conversationId) {
 
   const loadingDocRef = loadingSnap.docs[0].ref;
 
-  console.log(
-    `[ai-response] Calling ${pythonUrl}/chat for userId=${userId} conversationId=${conversationId} (chars=${conversationText.length})`,
-  );
-
   const aiResponse = await axios.post(
     `${pythonUrl}/chat`,
     {

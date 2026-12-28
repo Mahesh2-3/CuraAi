@@ -11,14 +11,12 @@ from openai import OpenAI
 import os
 from components.loadBasePrompt import load_base_prompt
 from components.baseSystemPrompt import build_system_prompt
-from components.debug_logger import create_logged_httpx_client
 
 analysis_bp = Blueprint("analysis", __name__)
 
 client = OpenAI(
     api_key=os.environ.get("GROQ_API_KEY"),
-    base_url="https://api.groq.com/openai/v1",
-    http_client=create_logged_httpx_client()  # TEMPORARY: Remove when done debugging
+    base_url="https://api.groq.com/openai/v1"
 )
 
 @analysis_bp.route("/analysis", methods=["POST"])

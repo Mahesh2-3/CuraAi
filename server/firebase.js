@@ -56,9 +56,7 @@ if (!admin.apps.length) {
       admin.initializeApp({
         credential: admin.credential.cert(serviceAcc),
       });
-      console.log(
-        `Firebase Admin SDK initialized successfully (projectId=${projectId}, clientEmail=${clientEmail})`,
-      );
+      console.log("Firebase Admin SDK initialized successfully");
     } catch (error) {
       console.error("Firebase initialization error:", error.message);
       console.error("Error code:", error.code);

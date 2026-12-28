@@ -53,14 +53,6 @@ const corsOptions = {
 app.use(cors(corsOptions));
 app.use(express.json());
 
-// TEMPORARY: Remove when done debugging
-const {
-  requestLoggerMiddleware,
-  installAxiosDebugLogger,
-} = require("./debugLogger");
-installAxiosDebugLogger();
-app.use(requestLoggerMiddleware);
-
 const rateLimit = require("express-rate-limit");
 const reportRoute = require("./components/report");
 
