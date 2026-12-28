@@ -38,3 +38,4 @@
 - Enabled `trust proxy` and silenced proxy header validation errors in `server/app.js` for Vercel.
 - Stopped swallowing errors silently in `ai-response.js`, `getdeaultData.js`, `analysis.js`, `get-summary.js`, `addDisease.js`, and `disease/chat.js`. They now log the exact failure reason and return HTTP 500 when something breaks.
 - Ran message queries in parallel inside `ai-response.js` and trimmed trailing slashes on `PYTHON_URL`.
+- Hardened `server/firebase.js` to strip accidental outer quotes, normalize escaped newlines, and log non-secret `projectId` and `clientEmail` on startup to diagnose Vercel auth errors.

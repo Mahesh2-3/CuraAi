@@ -2,41 +2,63 @@
  * firebase.js
  *
  * Node Firebase Admin Initialization.
- * - Logs service account configurations to grant secure server-side Firestore access.
+ * - Normalizes env credentials safely (handles accidental quotes, CRLF, and escaped newlines).
+ * - Grants secure server-side Firestore & Auth access.
  */
 
 const admin = require("firebase-admin");
 
-if (!admin.apps.length) {
-  let serviceAcc;
-
+function stripOuterQuotes(value) {
+  if (typeof value !== "string") return "";
+  let s = value.trim();
   if (
-    process.env.FIREBASE_PROJECT_ID &&
-    process.env.FIREBASE_CLIENT_EMAIL &&
-    process.env.FIREBASE_PRIVATE_KEY
+    (s.startsWith('"') && s.endsWith('"')) ||
+    (s.startsWith("'") && s.endsWith("'"))
   ) {
-    // 1. Production Mode: Use individual env variables
-    const privateKey = process.env.FIREBASE_PRIVATE_KEY.replace(/\\n/g, "\n");
+    s = s.slice(1, -1);
+  }
+  return s.trim();
+}
 
-    // Validate private key format
-    if (!privateKey.includes("BEGIN PRIVATE KEY")) {
+function normalizePrivateKey(raw) {
+  return stripOuterQuotes(raw)
+    .replace(/\\\\n/g, "\n")
+    .replace(/\\n/g, "\n")
+    .replace(/\r\n/g, "\n")
+    .trim();
+}
+
+if (!admin.apps.length) {
+  const projectId = stripOuterQuotes(process.env.FIREBASE_PROJECT_ID);
+  const clientEmail = stripOuterQuotes(process.env.FIREBASE_CLIENT_EMAIL);
+  const rawPrivateKey = process.env.FIREBASE_PRIVATE_KEY;
+
+  if (projectId && clientEmail && rawPrivateKey) {
+    const privateKey = normalizePrivateKey(rawPrivateKey);
+
+    if (
+      !privateKey.includes("BEGIN PRIVATE KEY") ||
+      !privateKey.includes("END PRIVATE KEY")
+    ) {
       console.error("Invalid Firebase private key format");
       throw new Error(
-        "Firebase private key format is invalid. Must contain 'BEGIN PRIVATE KEY'",
+        "Firebase private key format is invalid. Must contain 'BEGIN PRIVATE KEY' and 'END PRIVATE KEY'",
       );
     }
 
-    serviceAcc = {
-      projectId: process.env.FIREBASE_PROJECT_ID,
-      clientEmail: process.env.FIREBASE_CLIENT_EMAIL,
-      privateKey: privateKey,
+    const serviceAcc = {
+      projectId,
+      clientEmail,
+      privateKey,
     };
 
     try {
       admin.initializeApp({
         credential: admin.credential.cert(serviceAcc),
       });
-      console.log("Firebase Admin SDK initialized successfully");
+      console.log(
+        `Firebase Admin SDK initialized successfully (projectId=${projectId}, clientEmail=${clientEmail})`,
+      );
     } catch (error) {
       console.error("Firebase initialization error:", error.message);
       console.error("Error code:", error.code);
@@ -46,12 +68,9 @@ if (!admin.apps.length) {
     }
   } else {
     const missingVars = [];
-    if (!process.env.FIREBASE_PROJECT_ID)
-      missingVars.push("FIREBASE_PROJECT_ID");
-    if (!process.env.FIREBASE_CLIENT_EMAIL)
-      missingVars.push("FIREBASE_CLIENT_EMAIL");
-    if (!process.env.FIREBASE_PRIVATE_KEY)
-      missingVars.push("FIREBASE_PRIVATE_KEY");
+    if (!projectId) missingVars.push("FIREBASE_PROJECT_ID");
+    if (!clientEmail) missingVars.push("FIREBASE_CLIENT_EMAIL");
+    if (!rawPrivateKey) missingVars.push("FIREBASE_PRIVATE_KEY");
     throw new Error(
       "Missing Firebase environment variables: " + missingVars.join(", "),
     );
